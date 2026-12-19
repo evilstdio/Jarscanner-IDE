@@ -10,7 +10,7 @@ These instructions describe the current **Windows x64** build. Run commands from
 - Git for Windows with `sh` available, for `helper/build.sh`.
 - Python 3 for helper tests and third-party-notice generation.
 
-The existing `src-tauri/.cargo/config.toml` specifies a machine-local Cargo target directory. Review that path for your machine; alternatively set `CARGO_TARGET_DIR` to your own build-output directory. Do not assume another developer's cache exists.
+Build output goes to `src-tauri/target` by default. To put it somewhere else, set `CARGO_TARGET_DIR`, or set `target-dir` in `src-tauri/.cargo/config.toml`. Git ignores that file because the path only fits one machine.
 
 ## 1. Clone and install frontend dependencies
 
@@ -79,7 +79,7 @@ python helper/licenses.py
 npm run tauri -- build
 ```
 
-The Tauri build is configured to produce an NSIS installer. Its output is under the selected Cargo target directory's release bundle output; a custom `CARGO_TARGET_DIR` or the checked-in Cargo configuration changes that location.
+The Tauri build is configured to produce an NSIS installer. Its output is under the selected Cargo target directory's release bundle output; a custom `CARGO_TARGET_DIR` or a local Cargo configuration changes that location.
 
 The package includes `runtime/`, `resources/helper/`, and `resources/LICENSES.txt` according to `src-tauri/tauri.conf.json`. These generated resources, npm dependencies and build outputs are ignored by Git. Do not commit them just to make a local build work.
 

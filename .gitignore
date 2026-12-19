@@ -4,6 +4,7 @@ src-tauri/runtime/
 src-tauri/resources/
 src-tauri/gen/
 src-tauri/target/
+src-tauri/.cargo/
 helper/lib/
 helper/out/
 release/
