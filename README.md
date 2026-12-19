@@ -16,7 +16,7 @@
   <a href="https://github.com/evilstdio/Jarscanner-IDE/issues">Issues</a>
 </p>
 
-Open a JAR, follow a call, compare what three decompilers produce, and move between Java and bytecode without leaving the editor. Make a change, build it, and save a patched copy. Jarscanner IDE brings archive exploration, editing tools and optional malware scanning into one Windows desktop application.
+Open a JAR, follow a call, compare what three decompilers produce, and move between Java and bytecode without leaving the editor. Make a change, build it, and save a patched copy. Jarscanner IDE brings archive exploration, editing tools and optional malware scanning into one Windows and Linux desktop application.
 
 The interface uses React and Monaco, the desktop backend uses Rust and Tauri, and a Java helper handles decompilation and bytecode transformations.
 
@@ -54,7 +54,13 @@ Send the original archive to [Jarscanner](https://jarscanner.org) and inspect th
 
 ## Getting started
 
-The current application targets **Windows x64**. Check [Releases](https://github.com/evilstdio/Jarscanner-IDE/releases) for published installers. If no installer is available, follow the [source-build guide](docs/BUILDING.md).
+The application runs on **Windows x64** and **Linux x64**. Download it from [Releases](https://github.com/evilstdio/Jarscanner-IDE/releases):
+
+- **Windows:** the `.exe` setup. It is not signed yet, so Windows may warn about an unknown publisher.
+- **Ubuntu, Debian and Mint:** the `.deb` package.
+- **Other Linux distributions:** the `.AppImage`. Allow it to run as a program first, for example with `chmod +x`.
+
+The Linux version is new and has only been tested on Ubuntu 22.04. To build the application yourself, follow the [source-build guide](docs/BUILDING.md).
 
 Packaged builds include the Java runtime and helper libraries; a separate Java installation is not needed to use a complete packaged build. A source checkout alone does **not** include those generated resources.
 
@@ -84,7 +90,7 @@ Shortcuts can be changed in Settings.
 
 ## Command line & MCP
 
-The packaged helper directory contains `jarscanner-cli.cmd`. Run it without arguments for the complete command list. From the installed application's directory:
+The packaged helper directory contains `jarscanner-cli.cmd` on Windows and `jarscanner-cli` in the Linux `.deb`. Run it without arguments for the complete command list. From the installed application's directory:
 
 ```powershell
 .\helper\jarscanner-cli.cmd summary .\example.jar
@@ -105,7 +111,7 @@ For an MCP-capable client, launch that same wrapper with the argument `mcp` usin
 - **This is not a malware sandbox.** A desktop process boundary is not an isolation guarantee. Use a disposable, isolated environment for hostile inputs.
 - **Scripts and plugins execute code.** They have the permissions of the helper process. Run only scripts and plugin JARs you trust.
 - **Live inspection modifies a running process.** Attaching loads an instrumentation agent into the selected program. Use it only on trusted programs you own or are authorized to inspect.
-- **Scanning is optional and remote.** It uploads the original archive to the Jarscanner API and consumes your plan's quota. API keys are stored through Windows Credential Manager. Treat returned findings and potentially sensitive evidence accordingly.
+- **Scanning is optional and remote.** It uploads the original archive to the Jarscanner API and consumes your plan's quota. API keys are stored through Windows Credential Manager, or through the desktop's password store on Linux. Treat returned findings and potentially sensitive evidence accordingly.
 - **A clean result is not a guarantee.** Decompilation, analysis and detection all have limitations.
 
 ## Limitations
@@ -114,7 +120,7 @@ Decompiled source is a reconstruction, not the original source code. Missing lib
 
 Some transformations can produce output the JVM or target application rejects. In particular, the current library regression tests report a verifier rejection for a forced bytecode rewrite in `dex-translator-2.4.39.jar`. Validate patched files before relying on them. Android conversion and editing are not a replacement for a complete Android build toolchain, and modifying signed archives can invalidate their signatures.
 
-The current packaging and runtime integration are Windows-specific. Cross-platform support and feature parity with other reverse-engineering tools are not claimed.
+There is no macOS version. Feature parity with other reverse-engineering tools is not claimed.
 
 ## Developing
 

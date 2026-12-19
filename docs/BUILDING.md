@@ -1,6 +1,6 @@
 # Building Jarscanner IDE
 
-These instructions describe the current **Windows x64** build. Run commands from the repository root unless stated otherwise. A fresh checkout needs Java helper dependencies and a Java runtime in addition to npm and Cargo dependencies; they are not downloaded by `npm ci`.
+These instructions describe the **Windows x64** build. For Linux, see [below](#linux). Run commands from the repository root unless stated otherwise. A fresh checkout needs Java helper dependencies and a Java runtime in addition to npm and Cargo dependencies; they are not downloaded by `npm ci`.
 
 ## Prerequisites
 
