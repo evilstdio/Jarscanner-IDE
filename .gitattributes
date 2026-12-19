@@ -1,0 +1,3 @@
+*.sh text eol=lf
+helper/jarscanner-cli text eol=lf
+helper/libraries.txt text eol=lf

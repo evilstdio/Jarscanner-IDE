@@ -34,7 +34,7 @@ while queue:
     folder(f"{name} {info['version']}", path, info.get('license'))
     queue += [(d, root) for d in info.get('dependencies', {})]
 
-meta = json.loads(subprocess.run(['cargo', 'metadata', '--format-version', '1', '--filter-platform', 'x86_64-pc-windows-msvc', '--manifest-path', 'src-tauri/Cargo.toml'], capture_output=True, check=True).stdout)
+meta = json.loads(subprocess.run(['cargo', 'metadata', '--format-version', '1', '--filter-platform', 'x86_64-pc-windows-msvc' if os.name == 'nt' else 'x86_64-unknown-linux-gnu', '--manifest-path', 'src-tauri/Cargo.toml'], capture_output=True, check=True).stdout)
 packages = {p['id']: p for p in meta['packages']}
 links = {n['id']: [d['pkg'] for d in n['deps'] if any(k['kind'] is None for k in d['dep_kinds'])] for n in meta['resolve']['nodes']}
 own = meta['resolve']['root']

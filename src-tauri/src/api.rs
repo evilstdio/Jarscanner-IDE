@@ -21,7 +21,7 @@ const KEY_NAME: &str = if cfg!(debug_assertions) { "api-key-dev" } else { "api-k
 const MAX_ANSWER: usize = 32 * 1024 * 1024;
 
 fn store() -> Result<keyring::Entry, String> {
-    keyring::Entry::new("Jarscanner IDE", KEY_NAME).map_err(|e| format!("Windows Credential Manager is unavailable: {e}"))
+    keyring::Entry::new("Jarscanner IDE", KEY_NAME).map_err(|e| format!("Your system's password store is unavailable: {e}"))
 }
 
 pub fn key() -> Option<String> {
