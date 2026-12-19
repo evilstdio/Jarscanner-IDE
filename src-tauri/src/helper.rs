@@ -58,7 +58,7 @@ pub fn run_once(folder: &std::path::Path, running: &Running, request: &[&[u8]]) 
 }
 
 fn java(folder: &std::path::Path, class: &str) -> Command {
-    let mut command = Command::new(folder.join("runtime").join("bin").join("java.exe"));
+    let mut command = Command::new(folder.join("runtime").join("bin").join(if cfg!(windows) { "java.exe" } else { "java" }));
     command
         .args(["-Xmx2g", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Dfile.encoding=UTF-8", "-cp"])
         .arg(folder.join("helper").join("*"))

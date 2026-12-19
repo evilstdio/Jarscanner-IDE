@@ -557,9 +557,9 @@ export async function saveCopy(): Promise<boolean> {
   }
   const { suffix, dropSignatures } = get().settings
                                                                         
-  const from = /^[a-z]:|^\\\\/i.test(jar.path) ? jar.path : /\.\w{2,4}$/.test(jar.name) ? jar.name : `${jar.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'program'}.jar`
+  const from = /^[a-z]:|^\\\\|^\//i.test(jar.path) ? jar.path : /\.\w{2,4}$/.test(jar.name) ? jar.name : `${jar.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'program'}.jar`
   const dot = from.lastIndexOf('.')
-  const cut = dot > from.lastIndexOf('\\') ? dot : from.length
+  const cut = dot > Math.max(from.lastIndexOf('\\'), from.lastIndexOf('/')) ? dot : from.length
   const safe = suffix.replace(/[\\/:*?"<>|]/g, '') || '-patched'
   const target = await pickTarget({ defaultPath: `${from.slice(0, cut)}${safe}${from.slice(cut)}`, filters: [{ name: 'Java archive', extensions: [from.slice(dot + 1) || 'jar'] }] })
   if (!target) return false

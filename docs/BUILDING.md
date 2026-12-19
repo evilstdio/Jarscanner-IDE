@@ -22,7 +22,7 @@ npm ci
 
 ## 2. Provision the Java helper libraries
 
-Create `helper/lib/` and place these upstream JARs in it. The filenames below are the dependency inventory used by the current tested build. Use the corresponding upstream distributions or Maven artifacts; there is not yet a checked-in helper-dependency bootstrap command.
+Create `helper/lib/` and place these upstream JARs in it. The filenames below are the dependency inventory used by the current tested build. `sh helper/fetch.sh` downloads them from Maven Central and checks each one against `helper/libraries.txt`.
 
 | Component | Required files in `helper/lib/` |
 | --- | --- |
@@ -82,6 +82,10 @@ npm run tauri -- build
 The Tauri build is configured to produce an NSIS installer. Its output is under the selected Cargo target directory's release bundle output; a custom `CARGO_TARGET_DIR` or a local Cargo configuration changes that location.
 
 The package includes `runtime/`, `resources/helper/`, and `resources/LICENSES.txt` according to `src-tauri/tauri.conf.json`. These generated resources, npm dependencies and build outputs are ignored by Git. Do not commit them just to make a local build work.
+
+## Linux
+
+The [Linux workflow](../.github/workflows/linux.yml) builds an AppImage and a `.deb` on Ubuntu 22.04 and lists every package and step it needs. Run it from the Actions tab, or follow the same steps on a Linux computer.
 
 ## Checks
 

@@ -3,7 +3,7 @@ import os, struct, subprocess, sys, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, '..', '..', 'src-tauri')
-JAVA = os.path.join(APP, 'runtime', 'bin', 'java.exe')
+JAVA = os.path.join(APP, 'runtime', 'bin', 'java.exe' if os.name == 'nt' else 'java')
 JARS = os.path.join(APP, 'resources', 'helper', '*')
 
 

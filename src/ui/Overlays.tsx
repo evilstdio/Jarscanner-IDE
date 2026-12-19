@@ -357,7 +357,7 @@ function Key() {
   return (
     <div className="field">
       <div className="field-head"><label htmlFor="api-key">Jarscanner API key</label></div>
-      <p>Only needed for scanning. It is kept in Windows Credential Manager.</p>
+      <p>Only needed for scanning. It is kept in your system's password store.</p>
       {hasKey ? (
         <div className="key-line">
           <span className={accountError ? 'bad' : ''}>{accountError || (account ? `${planName(account)}${usage?.scans_limit ? `, ${(usage.scans_used ?? 0).toLocaleString('en')} of ${usage.scans_limit.toLocaleString('en')} scans used` : ''}` : 'Checking')}</span>
