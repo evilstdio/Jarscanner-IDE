@@ -1,0 +1,916 @@
+{
+"Vineflower": [
+[
+"remove-bridge",
+"Remove bridge methods",
+"Removes any methods that are marked as bridge from the decompiled output.",
+"bool",
+"On"
+],
+[
+"remove-synthetic",
+"Remove synthetic methods and fields",
+"Removes any methods and fields that are marked as synthetic from the decompiled output.",
+"bool",
+"On"
+],
+[
+"decompile-inner",
+"Decompile inner classes",
+"Process inner classes and add them to the decompiled output.",
+"bool",
+"On"
+],
+[
+"decompile-java4",
+"Decompile Java 4 class references",
+"Resugar the Java 1-4 class reference format instead of leaving the synthetic code.",
+"bool",
+"On"
+],
+[
+"decompile-assert",
+"Decompile assertions",
+"Decompile assert statements.",
+"bool",
+"On"
+],
+[
+"hide-empty-super",
+"Hide empty super()",
+"Hide super() calls with no parameters.",
+"bool",
+"On"
+],
+[
+"hide-default-constructor",
+"Hide default constructor",
+"Hide constructors with no parameters and no code.",
+"bool",
+"On"
+],
+[
+"decompile-generics",
+"Decompile generics",
+"Decompile generics in classes, methods, fields, and variables.",
+"bool",
+"On"
+],
+[
+"incorporate-returns",
+"Incorporate returns in try-catch blocks",
+"Integrate returns better in try-catch blocks instead of storing them in a temporary variable.",
+"bool",
+"On"
+],
+[
+"ensure-synchronized-monitors",
+"Ensure synchronized ranges are complete",
+"If a synchronized block has a monitorenter without any corresponding monitorexit, try to deduce where one should be to ensure the synchronized is correctly decompiled.",
+"bool",
+"On"
+],
+[
+"decompile-enums",
+"Decompile enums",
+"Decompile enums.",
+"bool",
+"On"
+],
+[
+"decompile-preview",
+"Decompile preview features",
+"Decompile features marked as preview or incubating in the latest Java versions.",
+"bool",
+"On"
+],
+[
+"remove-getclass",
+"Remove reference getClass()",
+"Remove synthetic getClass() calls created by code such as 'obj.new Inner()'.",
+"bool",
+"On"
+],
+[
+"keep-literals",
+"Keep literals as is",
+"Keep NaN, infinities, and pi values as is without resugaring them.",
+"bool",
+"Off"
+],
+[
+"boolean-as-int",
+"Represent boolean as 0/1",
+"Represent integers 0 and 1 as booleans.",
+"bool",
+"On"
+],
+[
+"ascii-strings",
+"ASCII string characters",
+"Encode non-ASCII characters in string and character literals as Unicode escapes.",
+"bool",
+"Off"
+],
+[
+"synthetic-not-set",
+"Synthetic not set",
+"Treat some known structures as synthetic even when not explicitly set.",
+"bool",
+"Off"
+],
+[
+"undefined-as-object",
+"Treat undefined param type as object",
+"Treat nameless types as java.lang.Object.",
+"bool",
+"On"
+],
+[
+"use-lvt-names",
+"Use LVT names",
+"Use LVT names for local variables and parameters instead of var<index>_<version>.",
+"bool",
+"On"
+],
+[
+"use-method-parameters",
+"Use method parameters",
+"Use method parameter names, as given in the MethodParameters attribute.",
+"bool",
+"On"
+],
+[
+"remove-empty-try-catch",
+"Remove empty try-catch blocks",
+"Remove try-catch blocks with no code.",
+"bool",
+"On"
+],
+[
+"decompile-finally",
+"Decompile finally",
+"Decompile finally blocks.",
+"bool",
+"On"
+],
+[
+"lambda-to-anonymous-class",
+"Decompile lambdas as anonymous classes",
+"Decompile lambda expressions as anonymous classes.",
+"bool",
+"Off"
+],
+[
+"ignore-invalid-bytecode",
+"Ignore invalid bytecode",
+"Ignore bytecode that is malformed.",
+"bool",
+"Off"
+],
+[
+"verify-anonymous-classes",
+"Verify anonymous classes",
+"Verify that anonymous classes are local.",
+"bool",
+"Off"
+],
+[
+"ternary-constant-simplification",
+"Ternary constant simplification",
+"Fold branches of ternary expressions that have boolean true and false constants.",
+"bool",
+"Off"
+],
+[
+"pattern-matching",
+"Pattern matching",
+"Decompile with if and switch pattern matching enabled.",
+"bool",
+"On"
+],
+[
+"try-loop-fix",
+"Try-loop fix",
+"Fixes rare cases of malformed decompilation when try blocks are found inside of while loops.",
+"bool",
+"On"
+],
+[
+"ternary-in-if",
+"Ternary in if conditions",
+"Tries to collapse if statements that have a ternary in their condition.",
+"bool",
+"On"
+],
+[
+"decompile-switch-expressions",
+"Decompile switch expressions",
+"Decompile switch expressions in modern Java class files.",
+"bool",
+"On"
+],
+[
+"show-hidden-statements",
+"Show hidden statements",
+"Display hidden code blocks for debugging purposes.",
+"bool",
+"Off"
+],
+[
+"override-annotation",
+"Override annotation",
+"Display override annotations for methods known to the decompiler.",
+"bool",
+"On"
+],
+[
+"simplify-stack",
+"Second-pass stack simplification",
+"Simplify variables across stack bounds to resugar complex statements.",
+"bool",
+"On"
+],
+[
+"verify-merges",
+"Verify variable merges",
+"Tries harder to verify the validity of variable merges. If there are strange variable recompilation issues, this is a good place to start.",
+"bool",
+"Off"
+],
+[
+"verify-pre-post-merges",
+"Verify pre post variable merges",
+"Will try to validate that code before and after variable merges is equivalent.",
+"bool",
+"Off"
+],
+[
+"old-try-dedup",
+"Use old try deduplication",
+"Use the old try deduplication algorithm for methods with obfuscated exceptions, which inserts dummy exception handlers instead of duplicating blocks.",
+"bool",
+"Off"
+],
+[
+"explicit-generics",
+"Explicit generic arguments",
+"Put explicit diamond generic arguments on method calls.",
+"bool",
+"Off"
+],
+[
+"inline-simple-lambdas",
+"Inline simple lambdas",
+"Remove braces on simple, one line, lambda expressions.",
+"bool",
+"On"
+],
+[
+"rename-members",
+"Rename members",
+"Rename classes, fields, and methods with a number suffix to help in deobfuscation.",
+"bool",
+"Off"
+],
+[
+"preferred-line-length",
+"Preferred line length",
+"Max line length before formatting is applied.",
+"int",
+"160"
+],
+[
+"banner",
+"Banner",
+"A message to display at the top of the decompiled file.",
+"string",
+""
+],
+[
+"warn-inconsistent-inner-attributes",
+"Warn about inconsistent inner attributes",
+"Warn about inconsistent inner class attributes.",
+"bool",
+"On"
+],
+[
+"dump-bytecode-on-error",
+"Dump bytecode on error",
+"Put the bytecode in the method body when an error occurs.",
+"bool",
+"On"
+],
+[
+"dump-exception-on-error",
+"Dump exceptions on error",
+"Put the exception message in the method body or source file when an error occurs.",
+"bool",
+"On"
+],
+[
+"decompiler-comments",
+"Decompiler comments",
+"Sometimes, odd behavior of the bytecode or unfixable problems occur. This enables or disables the adding of those to the decompiled output.",
+"bool",
+"On"
+],
+[
+"sourcefile-comments",
+"SourceFile comments",
+"Add debug comments showing the class SourceFile attribute if present.",
+"bool",
+"Off"
+],
+[
+"decompile-complex-constant-dynamic",
+"Decompile complex constant-dynamic expressions",
+"Some constant-dynamic expressions can't be converted to a single Java expression with identical run-time behaviour. This decompiles them to a similar non-lazy expression, marked with a comment.",
+"bool",
+"Off"
+],
+[
+"force-jsr-inline",
+"Force JSR inline",
+"Forces the processing of JSR instructions even if the class files shouldn't contain it (Java 7+).",
+"bool",
+"Off"
+],
+[
+"remove-imports",
+"Remove imports",
+"Remove import statements from the decompiled code.",
+"bool",
+"Off"
+],
+[
+"mark-corresponding-synthetics",
+"Mark corresponding synthetics",
+"Mark lambdas and anonymous and local classes with their respective synthetic constructs.",
+"bool",
+"Off"
+],
+[
+"validate-inner-classes-names",
+"Validate inner classes names",
+"Validates that the inner class name is correct (if it is separated using \"$\" for example BaseClass$InnerClass). If not then inner class won't be processed.",
+"bool",
+"On"
+],
+[
+"prettify-ifs",
+"Prettify ifs",
+"Use heuristics to restructure if statements to make them clearer to read.",
+"bool",
+"On"
+]
+],
+"CFR": [
+[
+"stringbuffer",
+"stringbuffer",
+"Convert new StringBuffer().append.append.append to string + string + string.",
+"bool",
+"Automatic"
+],
+[
+"stringbuilder",
+"stringbuilder",
+"Convert new StringBuilder().append.append.append to string + string + string.",
+"bool",
+"Automatic"
+],
+[
+"stringconcat",
+"stringconcat",
+"Convert usages of StringConcatFactor to string + string + string.",
+"bool",
+"Automatic"
+],
+[
+"decodeenumswitch",
+"decodeenumswitch",
+"Re-sugar switch on enum.",
+"bool",
+"Automatic"
+],
+[
+"sugarenums",
+"sugarenums",
+"Re-sugar enums.",
+"bool",
+"Automatic"
+],
+[
+"decodestringswitch",
+"decodestringswitch",
+"Re-sugar switch on String.",
+"bool",
+"Automatic"
+],
+[
+"previewfeatures",
+"previewfeatures",
+"Decompile preview features if class was compiled with 'javac --enable-preview'.",
+"bool",
+"On"
+],
+[
+"sealed",
+"sealed",
+"Decompile 'sealed' constructs.",
+"bool",
+"Automatic"
+],
+[
+"switchexpression",
+"switchexpression",
+"Re-sugar switch expression.",
+"bool",
+"Automatic"
+],
+[
+"recordtypes",
+"recordtypes",
+"Re-sugar record types.",
+"bool",
+"Automatic"
+],
+[
+"instanceofpattern",
+"instanceofpattern",
+"Re-sugar instanceof pattern matches.",
+"bool",
+"Automatic"
+],
+[
+"arrayiter",
+"arrayiter",
+"Re-sugar array based iteration.",
+"bool",
+"Automatic"
+],
+[
+"collectioniter",
+"collectioniter",
+"Re-sugar collection based iteration.",
+"bool",
+"Automatic"
+],
+[
+"tryresources",
+"tryresources",
+"Reconstruct try-with-resources.",
+"bool",
+"Automatic"
+],
+[
+"decodelambdas",
+"decodelambdas",
+"Re-build lambda functions.",
+"bool",
+"Automatic"
+],
+[
+"innerclasses",
+"innerclasses",
+"Decompile inner classes.",
+"bool",
+"On"
+],
+[
+"forbidmethodscopedclasses",
+"forbidmethodscopedclasses",
+"Don't allow method scoped classes. Note - this will NOT be used as a fallback, it must be specified. It will produce odd code.",
+"bool",
+"Off"
+],
+[
+"forbidanonymousclasses",
+"forbidanonymousclasses",
+"Don't allow anonymous classes. Note - this will NOT be used as a fallback, it must be specified. It will produce odd code.",
+"bool",
+"Off"
+],
+[
+"hideutf",
+"hideutf",
+"Hide UTF8 characters - quote them instead of showing the raw characters.",
+"bool",
+"On"
+],
+[
+"hidelongstrings",
+"hidelongstrings",
+"Hide very long strings - useful if obfuscators have placed fake code in strings.",
+"bool",
+"Off"
+],
+[
+"removeboilerplate",
+"removeboilerplate",
+"Remove boilerplate functions - constructor boilerplate, lambda deserialisation etc.",
+"bool",
+"On"
+],
+[
+"removeinnerclasssynthetics",
+"removeinnerclasssynthetics",
+"Remove (where possible) implicit outer class references in inner classes.",
+"bool",
+"On"
+],
+[
+"relinkconst",
+"relinkconst",
+"Relink constants - if there is an inlined reference to a field, attempt to de-inline.",
+"bool",
+"On"
+],
+[
+"relinkconststring",
+"relinkconststring",
+"Relink constant strings - if there is a local reference to a string which matches a static final, use the static final.",
+"bool",
+"Automatic"
+],
+[
+"liftconstructorinit",
+"liftconstructorinit",
+"Lift initialisation code common to all constructors into member initialisation.",
+"bool",
+"On"
+],
+[
+"removedeadmethods",
+"removedeadmethods",
+"Remove pointless methods - default constructor etc.",
+"bool",
+"On"
+],
+[
+"removebadgenerics",
+"removebadgenerics",
+"Hide generics where we've obviously got it wrong, and fallback to non-generic.",
+"bool",
+"On"
+],
+[
+"sugarasserts",
+"sugarasserts",
+"Re-sugar assert calls.",
+"bool",
+"On"
+],
+[
+"sugarboxing",
+"sugarboxing",
+"Where possible, remove pointless boxing wrappers.",
+"bool",
+"On"
+],
+[
+"sugarretrolambda",
+"sugarretrolambda",
+"Where possible, resugar uses of retro lambda.",
+"bool",
+"Off"
+],
+[
+"showversion",
+"showversion",
+"Show used CFR version in header (handy to turn off when regression testing).",
+"bool",
+"On"
+],
+[
+"decodefinally",
+"decodefinally",
+"Re-sugar finally statements.",
+"bool",
+"On"
+],
+[
+"tidymonitors",
+"tidymonitors",
+"Remove support code for monitors - e.g. catch blocks just to exit a monitor.",
+"bool",
+"On"
+],
+[
+"commentmonitors",
+"commentmonitors",
+"Replace monitors with comments - useful if we're completely confused.",
+"bool",
+"Off"
+],
+[
+"lenient",
+"lenient",
+"Be a bit more lenient in situations where we'd normally throw an exception.",
+"bool",
+"Off"
+],
+[
+"comments",
+"comments",
+"Output comments describing decompiler status, fallback flags etc.",
+"bool",
+"On"
+],
+[
+"forcetopsort",
+"forcetopsort",
+"Force basic block sorting. Usually not necessary for code emitted directly from javac, but required in the case of obfuscation (or dex2jar!). Will be enabled in recovery.",
+"bool",
+"Automatic"
+],
+[
+"forloopaggcapture",
+"forloopaggcapture",
+"Allow for loops to aggressively roll mutations into update section, even if they don't appear to be involved with the predicate.",
+"bool",
+"Automatic"
+],
+[
+"forcetopsortaggress",
+"forcetopsortaggress",
+"Force extra aggressive topsort options.",
+"bool",
+"Automatic"
+],
+[
+"forcetopsortnopull",
+"forcetopsortnopull",
+"Force topsort not to pull try blocks.",
+"bool",
+"Automatic"
+],
+[
+"forcecondpropagate",
+"forcecondpropagate",
+"Pull results of deterministic jumps back through some constant assignments.",
+"bool",
+"Automatic"
+],
+[
+"reducecondscope",
+"reducecondscope",
+"Reduce the scope of conditionals, possibly generating more anonymous blocks.",
+"bool",
+"Automatic"
+],
+[
+"forcereturningifs",
+"forcereturningifs",
+"Move return up to jump site.",
+"bool",
+"Automatic"
+],
+[
+"ignoreexceptionsalways",
+"ignoreexceptionsalways",
+"Drop exception information (WARNING : changes semantics, dangerous!).",
+"bool",
+"Off"
+],
+[
+"antiobf",
+"antiobf",
+"Undo various obfuscations.",
+"bool",
+"Off"
+],
+[
+"obfcontrol",
+"obfcontrol",
+"Undo control flow obfuscation.",
+"bool",
+"Automatic"
+],
+[
+"obfattr",
+"obfattr",
+"Undo attribute obfuscation.",
+"bool",
+"Automatic"
+],
+[
+"constobf",
+"constobf",
+"Undo constant obfuscation.",
+"bool",
+"Automatic"
+],
+[
+"hidebridgemethods",
+"hidebridgemethods",
+"Hide bridge methods.",
+"bool",
+"Automatic"
+],
+[
+"ignoreexceptions",
+"ignoreexceptions",
+"Drop exception information if completely stuck (WARNING : changes semantics, dangerous!).",
+"bool",
+"Off"
+],
+[
+"forceexceptionprune",
+"forceexceptionprune",
+"Remove nested exception handlers if they don't change semantics.",
+"bool",
+"Automatic"
+],
+[
+"aexagg",
+"aexagg",
+"Try to extend and merge exceptions more aggressively.",
+"bool",
+"Automatic"
+],
+[
+"aexagg2",
+"aexagg2",
+"Try to extend and merge exceptions more aggressively (may change semantics).",
+"bool",
+"Automatic"
+],
+[
+"recovertypeclash",
+"recovertypeclash",
+"Split lifetimes where analysis caused type clash.",
+"bool",
+"Automatic"
+],
+[
+"recovertypehints",
+"recovertypehints",
+"Recover type hints for iterators from first pass.",
+"bool",
+"Automatic"
+],
+[
+"recover",
+"recover",
+"Allow more and more aggressive options to be set if decompilation fails.",
+"bool",
+"On"
+],
+[
+"override",
+"override",
+"Generate @Override annotations (if method is seen to implement interface method, or override a base class method).",
+"bool",
+"Automatic"
+],
+[
+"showinferrable",
+"showinferrable",
+"Decorate methods with explicit types if not implied by arguments.",
+"bool",
+"Automatic"
+],
+[
+"allowcorrecting",
+"allowcorrecting",
+"Allow transformations which correct errors, potentially at the cost of altering emitted code behaviour. An example would be removing impossible (in java!) exception handling - if this has any effect, a warning will be emitted.",
+"bool",
+"On"
+],
+[
+"labelledblocks",
+"labelledblocks",
+"Allow code to be emitted which uses labelled blocks, (handling odd forward gotos).",
+"bool",
+"On"
+],
+[
+"j14classobj",
+"j14classobj",
+"Reverse java 1.4 class object construction.",
+"bool",
+"Automatic"
+],
+[
+"hidelangimports",
+"hidelangimports",
+"Hide imports from java.lang.",
+"bool",
+"On"
+],
+[
+"rename",
+"rename",
+"Synonym for 'renamedupmembers' + 'renameillegalidents' + 'renameenumidents'.",
+"bool",
+"Off"
+],
+[
+"renamedupmembers",
+"renamedupmembers",
+"Rename ambiguous/duplicate fields. Note - this WILL break reflection based access, so is not automatically enabled.",
+"bool",
+"Automatic"
+],
+[
+"renamesmallmembers",
+"renamesmallmembers",
+"Rename small members. Note - this WILL break reflection based access, so is not automatically enabled.",
+"int",
+"0"
+],
+[
+"renameillegalidents",
+"renameillegalidents",
+"Rename identifiers which are not valid java identifiers. Note - this WILL break reflection based access, so is not automatically enabled.",
+"bool",
+"Automatic"
+],
+[
+"renameenumidents",
+"renameenumidents",
+"Rename ENUM identifiers which do not match their 'expected' string names. Note - this WILL break reflection based access, so is not automatically enabled.",
+"bool",
+"Automatic"
+],
+[
+"removedeadconditionals",
+"removedeadconditionals",
+"Remove code that can't be executed.",
+"bool",
+"Automatic"
+],
+[
+"aggressivedoextension",
+"aggressivedoextension",
+"Fold impossible jumps into do loops with 'first' test.",
+"bool",
+"Automatic"
+],
+[
+"aggressiveduff",
+"aggressiveduff",
+"Fold duff device style switches with additional control.",
+"bool",
+"Automatic"
+],
+[
+"aggressivedocopy",
+"aggressivedocopy",
+"Clone code from impossible jumps into loops with 'first' test.",
+"int",
+"0"
+],
+[
+"aggressivesizethreshold",
+"aggressivesizethreshold",
+"Opcode count at which to trigger aggressive reductions.",
+"int",
+"13000"
+],
+[
+"staticinitreturn",
+"staticinitreturn",
+"Try to remove return from static init.",
+"bool",
+"On"
+],
+[
+"usenametable",
+"usenametable",
+"Use local variable name table if present.",
+"bool",
+"On"
+],
+[
+"pullcodecase",
+"pullcodecase",
+"Pull code into case statements agressively.",
+"bool",
+"Off"
+],
+[
+"allowmalformedswitch",
+"allowmalformedswitch",
+"Allow potentially malformed switch statements.",
+"bool",
+"Automatic"
+],
+[
+"elidescala",
+"elidescala",
+"Elide things which aren't helpful in scala output (serialVersionUID, @ScalaSignature).",
+"bool",
+"Off"
+],
+[
+"usesignatures",
+"usesignatures",
+"Use signatures in addition to descriptors (when they are not obviously incorrect).",
+"bool",
+"On"
+]
+]
+}

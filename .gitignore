@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src-tauri/runtime/
+src-tauri/resources/
+src-tauri/gen/
+src-tauri/target/
+helper/lib/
+helper/out/
+release/
